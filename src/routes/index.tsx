@@ -378,7 +378,7 @@ function Report() {
                       src={fleetData.collage.src}
                       width={fleetData.collage.width}
                       height={fleetData.collage.height}
-                      alt="Blaze SC, 0xRayAI and Arch1 fleet amalgamation"
+                      alt={`${fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(", ")} — 2026 fleet amalgamation`}
                       fetchPriority="high"
                     />
                     <span>
@@ -389,7 +389,8 @@ function Report() {
                 <DialogContent className="lightbox">
                   <DialogTitle>2026 Fleet Amalgamation</DialogTitle>
                   <DialogDescription>
-                    Blaze SC · 0xRayAI · Arch1. Full, uncropped fleet collage.
+                    {fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")}. Full,
+                    uncropped fleet collage.
                   </DialogDescription>
                   <img src={fleetData.collage.src} alt="Full fleet amalgamation collage" />
                 </DialogContent>
@@ -414,7 +415,7 @@ function Report() {
               <span>
                 <ImageIcon size={12} />{" "}
                 {fleetData.collage
-                  ? "Multi-fleet collage · natural dimensions preserved"
+                  ? `${fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")} · natural dimensions preserved`
                   : "Original collage awaiting asset drop"}
               </span>
               <span className="mono">

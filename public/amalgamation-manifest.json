@@ -106,7 +106,16 @@
       "imageSha256": "896cb47cf839597f5849e155baac76fabf882269e24876c729946c058e8b7da2"
     }
   ],
-  "collage": null,
+  "collage": {
+    "jpg": "/__l5e/assets-v1/fea61c2c-af00-48e5-807c-e1ba8e6355eb/fleet-collage-2026.jpg",
+    "dimensions": {
+      "width": 2704,
+      "height": 1754
+    },
+    "seats": 15,
+    "grid": "5x3",
+    "sha256": "7711d0c774bb72b2529db89061312205d55a6ad030ec820615229432454dbd0b"
+  },
   "media": [],
   "fleets_present": [
     "blaze-sc"
@@ -117,13 +126,5 @@
   ],
   "bundle_root": null,
   "builderCodeHash": null,
-  "source_note": "Adapted from supplied legacy manifest. Collage and member markdown files were not attached. Local workspace paths are intentionally not rendered.",
-  "pending_collage": {
-    "dimensions": [
-      2704,
-      1756
-    ],
-    "seats": 15,
-    "grid": "5x3"
-  }
+  "source_note": "Adapted from supplied legacy manifest with original 15-seat portraits and uploaded 2026bots.jpg collage. Member markdown files were not attached. Local workspace paths are intentionally not rendered."
 }
