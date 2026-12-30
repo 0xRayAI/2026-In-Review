@@ -2416,6 +2416,7 @@ h4,
 }
 
 .system-node {
+  position: absolute;
   border-radius: 7px;
   padding: 8px 12px;
   color: var(--foreground);
