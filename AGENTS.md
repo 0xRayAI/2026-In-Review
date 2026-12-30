@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Report architecture
+- Keep the supplied report content in `src/data/eoy2026.ts` and incoming fleet data in `public/amalgamation-manifest.json`; normalize with `src/lib/adaptManifest.ts` so future drops do not overwrite editorial copy.
+- Use TanStack URL search state for the report filters; links remain shareable and browser navigation preserves selections.
