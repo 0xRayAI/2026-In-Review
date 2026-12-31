@@ -454,8 +454,7 @@ export const eoy2026 = {
         group: "core",
         role: "Eng Primary (Integration)",
         portrait: "/assets/portraits/forge.png",
-        highlight:
-          "Anchored 1,269 merged PRs and 90 releases; indexed all 98 htafolla + 0xRayAI repos.",
+        highlight: "Anchored merged pull requests and releases across the indexed repositories.",
         lesson: "Packaged cold tests beat local green unit suites.",
       },
       {
