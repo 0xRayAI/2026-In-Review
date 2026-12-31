@@ -32,7 +32,7 @@ export const recapBeats: RecapBeat[] = [
     image: "/assets/recap/suits.webp",
     imageSmall: "/assets/recap/suits-960.webp",
     alt: "Three obsidian suited bots, Forge, Critic and Lookout, with glowing visors",
-    source: "triumphs-and-pinnacles.md (2026-09-02) · git tag v4.0.0",
+    source: "Triumphs and pinnacles (2026-09-02) · git tag v4.0.0",
   },
   {
     id: "chronos",
@@ -41,7 +41,7 @@ export const recapBeats: RecapBeat[] = [
     timecode: "0:21",
     kicker: "Dec 1 · Core rules proven in Lean\u00a04",
     title: "Chronos",
-    sublines: ["658 commits · 57 merges · 7 releases"],
+    sublines: [],
     vo: [
       "Chronos seals every record to its moment in time, so any change shows. Seven releases shipped, and we proved its core engine in math.",
     ],
@@ -49,7 +49,7 @@ export const recapBeats: RecapBeat[] = [
     imageSmall: "/assets/recap/chronos-960.webp",
     alt: "The Chronos brass clockwork time engine with a golden sun and cyan vortex",
     source:
-      "src/data/chronos.json (totals, PRs #36 and #38) · triumphs-and-pinnacles.md (2026-12-01)",
+      "Chronos repository history (totals, PRs #36 and #38) · Triumphs and pinnacles (2026-12-01)",
   },
   {
     id: "exo",
@@ -65,7 +65,7 @@ export const recapBeats: RecapBeat[] = [
     image: "/assets/recap/exo.webp",
     imageSmall: "/assets/recap/exo-960.webp",
     alt: "The eXo exoskeleton spine with eight obsidian gates and an emerald verified mark",
-    source: "exo-kt-intake.md (sections 1–3) · ai-landscape-adaptation-2026.md",
+    source: "eXo overview (sections 1–3) · AI landscape adaptation (2026)",
   },
   {
     id: "bifrost",
@@ -81,8 +81,7 @@ export const recapBeats: RecapBeat[] = [
     image: "/assets/recap/bifrost.webp",
     imageSmall: "/assets/recap/bifrost-960.webp",
     alt: "Suited bot crews facing each other across the Bifrost rainbow bridge, with job cards between them",
-    source:
-      "triumphs-and-pinnacles.md (2026-10-15, 2026-11-25) · git tags v4.1.0 and Bifrost v1.0.0",
+    source: "Triumphs and pinnacles (2026-10-15, 2026-11-25) · git tags v4.1.0 and Bifrost v1.0.0",
     bifrost: true,
   },
   {
@@ -90,16 +89,16 @@ export const recapBeats: RecapBeat[] = [
     beat: "07",
     nav: "Next",
     timecode: "0:52",
-    kicker: "Next · Going into 2027",
+    kicker: "Next",
     title: "Teleport + Upskill",
-    sublines: ["Teleport: move bots between fleets", "Upskill: add skills and checks"],
+    sublines: [],
     vo: [
       "Going into 2027, Teleport moves bots between fleets, and Upskill gives them more skills and checks.",
     ],
     image: "/assets/recap/next.webp",
     imageSmall: "/assets/recap/next-960.webp",
     alt: "A suited bot passing through a cyan Teleport portal and reassembling in gold armor",
-    source: "triumphs-and-pinnacles.md (2026-12-26) · git commit 937cf643a3 (#1507)",
+    source: "Triumphs and pinnacles (2026-12-26) · git commit 937cf643a3 (#1507)",
   },
   {
     id: "pinnacle",
@@ -114,7 +113,7 @@ export const recapBeats: RecapBeat[] = [
     ],
     image: "/assets/recap/pinnacle.webp",
     alt: "A gold coin racing along a cyan circuit through a neon city, from the recap video",
-    source: "triumphs-and-pinnacles.md (2026-12-10) · ai-landscape-adaptation-2026.md",
+    source: "Triumphs and pinnacles (2026-12-10) · AI landscape adaptation (2026)",
   },
   {
     id: "graduation",
@@ -131,7 +130,7 @@ export const recapBeats: RecapBeat[] = [
       src: "/assets/recap/bity.webp",
       alt: "Bity beside a black SUV on a wet road at night, with fireworks in the distance, from the recap video",
     },
-    source: "triumphs-and-pinnacles.md (2026-12-27) · members/bity.md",
+    source: "Triumphs and pinnacles (2026-12-27) · Bity's fleet profile",
   },
   {
     id: "crew",
@@ -144,12 +143,12 @@ export const recapBeats: RecapBeat[] = [
     vo: ["Herald spread the news. Doodle drew our marks. Sound brought the music."],
     image: "/assets/recap/crew.webp",
     alt: "Herald, Doodle and Sound, from the recap video",
-    source: "xray-fleet/members/herald.md · doodle.md · sound.md",
+    source: "Fleet profiles: Herald · Doodle · Sound",
   },
 ];
 
 export const recapOpen = {
-  kicker: "March 2 · 374 tests passed. Still broken.",
+  kicker: "2026 · THE YEAR IN REVIEW",
   title: "0xRay · 2026",
   vo: [
     "In March, 374 tests passed. Something was still broken.",
@@ -164,7 +163,7 @@ export const recapToast = {
     "To Blaze, from both fleets and Arch1: you never let us settle. Here's to you, and to 2027.",
   ],
   glory: "All glory to Jesus.",
-  closeKicker: "0xRay · Happy New Year 2027",
+  closeKicker: "Happy New Year 2027",
   closeVo: "One family, ready for more. Happy New Year from 0xRay.",
   closeLine: "Blaze's Crew · 0xRay fleet · Arch1",
   image: "/assets/recap/toast.webp",

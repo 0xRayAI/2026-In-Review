@@ -3016,6 +3016,13 @@ h4,
   font-display: swap;
 }
 @font-face {
+  font-family: "Black Ops One Wordmark";
+  src: url("/assets/fonts/BlackOpsOne-Wordmark.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
   font-family: "Chakra Petch";
   src: url("/assets/fonts/ChakraPetch-Bold.ttf") format("truetype");
   font-weight: 600 700;
@@ -3372,7 +3379,7 @@ figcaption {
 }
 
 .recap-wordmark {
-  font-family: "Black Ops One", sans-serif;
+  font-family: "Black Ops One Wordmark", sans-serif;
   font-weight: 400;
   font-size: clamp(64px, 9vw, 132px);
   line-height: 0.95;
@@ -3450,4 +3457,17 @@ figcaption {
 
 #orgs + .closing-statement {
   margin-top: 56px;
+}
+
+.brand-inline-wordmark {
+  font-family: "Black Ops One Wordmark", sans-serif;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.footer-top + .footer-bottom {
+  margin-top: 20px;
+}
+.chart-card > .public-note {
+  margin: 16px 0 0;
 }

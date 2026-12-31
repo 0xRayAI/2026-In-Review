@@ -45,7 +45,7 @@ import { publicAsset } from "@/lib/publicAsset";
 import { eoy2026 as data } from "@/data/eoy2026";
 import { OrgRollup } from "@/components/ReviewSections";
 import { RecapHero, RecapStory, RecapToast } from "@/components/RecapStory";
-import { monthlySeries, publicRepos, rollupTotals } from "@/lib/rollup";
+import { monthlySeries, orgListRepos, orgListTotals, publicRepos } from "@/lib/rollup";
 import rawManifest from "../../public/amalgamation-manifest.json";
 import { adaptManifest, type Seat } from "@/lib/adaptManifest";
 import {
@@ -57,7 +57,8 @@ import {
 } from "@/lib/report";
 
 const kpis = data.meta.kpis;
-const totals = rollupTotals;
+const totals = orgListTotals;
+const leaderboardRepos = orgListRepos(publicRepos);
 const fleetData = adaptManifest(rawManifest);
 
 export const Route = createFileRoute("/")({
@@ -356,15 +357,10 @@ function Report() {
               <span>
                 <ImageIcon size={12} />{" "}
                 {fleetData.collage
-                  ? `${fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")} · ${fleetData.collage.width}×${fleetData.collage.height} natural dimensions preserved`
-                  : "Original collage awaiting asset drop"}
+                  ? fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")
+                  : "2026 fleet collage"}
               </span>
-              <span className="mono">
-                <span className="status-dot" /> {fleetData.fleets_present.length}{" "}
-                {fleetData.fleets_present.length === 1 ? "FLEET" : "FLEETS"} PRESENT{" "}
-                <span className="caption-separator">/</span> {fleetData.missing_fleets.length}{" "}
-                FLEETS INCOMING
-              </span>
+              <span className="mono">2026 fleet collage</span>
             </div>
           </div>
         </section>
@@ -458,9 +454,6 @@ function Report() {
                 <div>
                   <span className="small-label">MONTHLY {metric.label.toUpperCase()}</span>
                 </div>
-                <span className="chart-legend mono">
-                  <span /> {metric.label}
-                </span>
               </div>
               <div
                 className="chart-wrap xray-tray"
@@ -549,6 +542,9 @@ function Report() {
                   </strong>
                 </div>
               </div>
+              <p className="public-note mono">
+                Monthly chart and milestones cover all repositories, including forks.
+              </p>
             </div>
             <div className="repos-card xray-plate">
               <div className="repos-title">
@@ -556,7 +552,7 @@ function Report() {
                 <span className="small-label">{metric.label.toUpperCase()}</span>
               </div>
               <div className="repo-bars">
-                {[...publicRepos]
+                {[...leaderboardRepos]
                   .sort((a, b) => {
                     const k =
                       metric.key === "unique_commits"
@@ -574,7 +570,7 @@ function Report() {
                         : metric.key === "merged_prs"
                           ? "merged_prs_2026"
                           : "releases_2026";
-                    const max = Math.max(...publicRepos.map((a) => a[k]));
+                    const max = Math.max(...leaderboardRepos.map((a) => a[k]));
                     return (
                       <a
                         key={r.full_name}
@@ -821,7 +817,9 @@ function Report() {
           <div className="fleet-tabs" role="group" aria-label="Fleet selection">
             {[
               { id: "all", title: "All seats" },
-              ...Object.entries(fleetNames).map(([id, title]) => ({ id, title })),
+              ...Object.entries(fleetNames)
+                .filter(([id]) => !fleetData.missing_fleets.includes(id))
+                .map(([id, title]) => ({ id, title })),
             ].map((f) => (
               <button
                 key={f.id}
@@ -868,22 +866,9 @@ function Report() {
           {seats.length === 0 && (
             <div className="empty-state fleet-empty xray-plate">
               <XRayLogo variant="mark" width={40} />
-              <div className="eyebrow">
-                {fleetData.missing_fleets.includes(fleet)
-                  ? "FLEET DROP INCOMING"
-                  : "NO SEATS IN THIS GROUP"}
-              </div>
-              <h3>
-                {fleetNames[fleet] ?? "Fleet"} is{" "}
-                {fleetData.missing_fleets.includes(fleet)
-                  ? "ready for its next chapter."
-                  : "waiting for matching seats."}
-              </h3>
-              <p>
-                {fleetData.missing_fleets.includes(fleet)
-                  ? "The manifest slot is ready. Member reports and portraits will appear when the fleet drop is added."
-                  : "Choose All groups to see available member reports."}
-              </p>
+              <div className="eyebrow">NO SEATS IN THIS GROUP</div>
+              <h3>No matching fleet members.</h3>
+              <p>Choose All seats and All groups to see the fleet.</p>
             </div>
           )}
         </section>
@@ -917,19 +902,9 @@ function Report() {
             <Github size={14} /> Public receipts
           </Receipt>
         </div>
-        <div className="verification-bar xray-tray">
-          <ShieldCheck size={16} className="verification-shield" />
-          <span className="verification-label mono">MANIFEST RECEIPTS</span>
-          <span className="mono">
-            bundle_root <code>{fleetData.bundle_root ?? "awaiting manifest"}</code>
-          </span>
-          <span className="mono">
-            builderCodeHash <code>{fleetData.builderCodeHash ?? "awaiting manifest"}</code>
-          </span>
-        </div>
         <div className="footer-bottom mono">
           <span>Jan 1 – Dec 30, 2026 · America/Chicago</span>
-          <span>Source: supplied public-safe report packet · Dec 30, 2026</span>
+          <span>Sources: public repos and fleet reports · Dec 31, 2026</span>
           <a href="#overview">Back to top ↑</a>
         </div>
       </footer>
@@ -958,10 +933,8 @@ function SeatCard({ seat: s }: { seat: Seat }) {
         ) : (
           <div className="seat-monogram">
             <span>{s.name === "NEAR Scout" ? "N" : s.name.slice(0, 2).toUpperCase()}</span>
-            <span className="portrait-note mono">PORTRAIT PENDING</span>
           </div>
         )}
-        <span className="seat-id mono">{s.id}</span>
         <span className="seat-group">
           {s.group === "core" ? (
             <Code2 size={13} />

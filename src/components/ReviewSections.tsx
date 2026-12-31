@@ -62,7 +62,6 @@ export function ChronosDeepDive() {
               )}
           </p>
         </div>
-        <span className="section-tag mono">{chronosData.repository}</span>
       </div>
       <div className="chronos-panel xray-console-bezel">
         <CornerRivets />
@@ -274,12 +273,6 @@ export function OrgRollup() {
                 <dd className="mono">{formatNumber(org.releases)}</dd>
               </div>
             </dl>
-            {org.private_repos > 0 && (
-              <p className="org-private mono">
-                Private work: {formatNumber(org.private_repos)} repositories, shown only as this
-                aggregate.
-              </p>
-            )}
             <RepoList repos={orgListRepos(publicReposForOwner(org.owner))} />
           </article>
         ))}

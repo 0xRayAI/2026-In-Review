@@ -9,6 +9,28 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+import type { Plugin } from "vite";
+
+// Apply the slashed-zero wordmark to every typed occurrence of the brand.
+const brandWordmark: Plugin = {
+  name: "brand-wordmark",
+  enforce: "pre",
+  resolveId(source, importer) {
+    if (!importer || (source !== "react/jsx-runtime" && source !== "react/jsx-dev-runtime")) {
+      return null;
+    }
+    const file = importer.split("?")[0] ?? "";
+    if (file.includes("/node_modules/") || !file.includes("/src/") || !file.endsWith(".tsx")) {
+      return null;
+    }
+    const dir = file.slice(0, file.indexOf("/src/") + 5);
+    return (
+      dir +
+      (source === "react/jsx-runtime" ? "lib/brand-jsx-runtime.ts" : "lib/brand-jsx-dev-runtime.ts")
+    );
+  },
+};
+
 const isStatic = process.env["STATIC_EXPORT"] === "1";
 
 export default defineConfig({
@@ -30,6 +52,7 @@ export default defineConfig({
           },
         },
         plugins: [
+          brandWordmark,
           {
             name: "static-export-public-css",
             enforce: "pre" as const,
@@ -47,5 +70,5 @@ export default defineConfig({
           },
         ],
       }
-    : {}),
+    : { plugins: [brandWordmark] }),
 });
