@@ -18,7 +18,6 @@ import {
   Users,
   Layers3,
   Image as ImageIcon,
-  Play,
   Maximize2,
   Github,
   X,
@@ -42,9 +41,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { XRayLogo } from "@/components/XRayLogo";
+import { publicAsset } from "@/lib/publicAsset";
 import { eoy2026 as data } from "@/data/eoy2026";
-import { ChronosDeepDive, OrgRollup } from "@/components/ReviewSections";
-import { monthlySeries, publicRepos, rollupTotals } from "@/lib/rollup";
+import { OrgRollup } from "@/components/ReviewSections";
+import { RecapHero, RecapStory, RecapToast } from "@/components/RecapStory";
+import { monthlySeries, orgListRepos, orgListTotals, publicRepos } from "@/lib/rollup";
 import rawManifest from "../../public/amalgamation-manifest.json";
 import { adaptManifest, type Seat } from "@/lib/adaptManifest";
 import {
@@ -56,7 +57,8 @@ import {
 } from "@/lib/report";
 
 const kpis = data.meta.kpis;
-const totals = rollupTotals;
+const totals = orgListTotals;
+const leaderboardRepos = orgListRepos(publicRepos);
 const fleetData = adaptManifest(rawManifest);
 
 export const Route = createFileRoute("/")({
@@ -72,28 +74,30 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Blaze🔥 — 2026 Year in Review" },
       {
         property: "og:description",
-        content: `${formatNumber(totals.unique_commits)} unique commits. ${formatNumber(totals.merged_prs)} merged PRs. One year of building verified autonomous fleets.`,
+        content:
+          "The year Blaze's AI bots learned to prove their work, together. Suits, Chronos, eXo and Bifrost, and the 0xRay 2026 recap video.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/assets/fleet-collage-2026.jpg" },
+      { property: "og:image", content: publicAsset("/assets/fleet-collage-2026.jpg") },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "/assets/fleet-collage-2026.jpg" },
+      { name: "twitter:image", content: publicAsset("/assets/fleet-collage-2026.jpg") },
     ],
   }),
   component: Report,
 });
 
 const nav = [
-  ["overview", "Overview"],
+  ["overview", "Recap"],
+  ["suits", "Suits"],
   ["chronos", "Chronos"],
-  ["landscape", "AI Landscape"],
-  ["velocity", "Velocity"],
-  ["arc", "Arc Graph"],
-  ["pinnacles", "Pinnacles"],
-  ["x-footprint", "X Footprint"],
+  ["exo", "eXo"],
+  ["bifrost", "Bifrost"],
+  ["next", "Next"],
+  ["pinnacle", "Pinnacle"],
+  ["graduation", "Graduation"],
+  ["crew", "Crew"],
+  ["toast", "Toast"],
   ["fleet", "Fleet Collage"],
-  ["orgs", "By Org"],
-  ["media", "Media"],
 ];
 
 type VelocityMetricKey = "unique_commits" | "merged_prs" | "releases";
@@ -293,156 +297,10 @@ function Report() {
         </button>
       </header>
       <main className="container">
-        <section id="overview" className="overview">
-          <div className="hero-grid">
-            <div className="hero-copy">
-              <div className="edition-badge mono">
-                <span className="status-dot" />
-                BLAZE🔥
-                <span className="badge-rule" />
-                2026 YEAR IN REVIEW
-                <span className="badge-rule" />
-                JAN 1 – DEC 30 · CT
-              </div>
-              <h1>
-                From single CLI agents
-                <br />
-                to{" "}
-                <span>
-                  verified autonomous
-                  <br className="desktop-break" /> fleets.
-                </span>
-              </h1>
-              <p className="hero-description">
-                A year of shipping. A year of hard lessons. A new operating system for autonomous
-                work.
-              </p>
-              <p className="hero-detail">
-                From StringRay’s first coding-agent harness to wearable 0xRay Suits, live Bifrost
-                coordination, a 68-second NEAR mainnet payout, and compiled eXo verification gates.
-              </p>
-              <div className="hero-actions">
-                <a className="primary-button" href="#arc">
-                  Explore the 2026 arc <ArrowDown size={15} />
-                </a>
-                <a className="text-button" href="#fleet">
-                  Meet the fleets <ArrowUpRight size={15} />
-                </a>
-              </div>
-              <div className="hero-note">
-                <ShieldCheck size={14} />
-                <span>Public-safe. Receipt-linked. Built to be verified.</span>
-              </div>
-            </div>
-            <div
-              className="hero-system xray-console-bezel"
-              aria-label="2026 fleet system illustration"
-            >
-              <CornerRivets />
-              <div className="hero-system-inner xray-tray">
-                <div className="system-top mono">
-                  <span>
-                    <span className="status-dot" /> SYSTEM EVOLUTION
-                  </span>
-                  <span>V.2026</span>
-                </div>
-                <div className="year-outline">2026</div>
-                <div className="orbital-grid">
-                  <div className="orbit orbit-one" />
-                  <div className="orbit orbit-two" />
-                  <div className="orbit orbit-three" />
-                  <div className="orbit-line horizontal" />
-                  <div className="orbit-line vertical" />
-                  <div className="system-core">
-                    <XRayLogo variant="mark" width={42} />
-                    <span className="mono">0xRay</span>
-                  </div>
-                  <div className="system-node node-one xray-plate">
-                    <Terminal size={16} />
-                    <span>HARNESS</span>
-                  </div>
-                  <div className="system-node node-two xray-plate">
-                    <Users size={16} />
-                    <span>FLEETS</span>
-                  </div>
-                  <div className="system-node node-three xray-plate">
-                    <ShieldCheck size={16} />
-                    <span>eXo GATES</span>
-                  </div>
-                  <div className="system-node node-four xray-plate">
-                    <Radio size={16} />
-                    <span>BIFROST</span>
-                    <span className="bifrost-underline node-bifrost-rail" aria-hidden="true" />
-                  </div>
-                  <span className="orbit-coordinate mono">32° / AUTONOMY</span>
-                </div>
-                <div className="system-bottom">
-                  <span className="mono">
-                    SINGLE AGENT <ArrowRight size={12} /> VERIFIED FLEET
-                  </span>
-                  <span className="system-pass mono">
-                    <CheckCheck size={13} /> EVOLUTION COMPLETE
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div className="kpi-grid kpi-grid-six">
-            {[
-              {
-                value: formatNumber(totals.repos),
-                label: "Repositories",
-                icon: Layers3,
-                detail: `${formatNumber(totals.public_repos)} public / ${formatNumber(totals.private_repos)} private`,
-                note: "All indexed owners",
-              },
-              {
-                value: formatNumber(totals.active_repos),
-                label: "Active in 2026",
-                icon: Radio,
-                detail: "Repositories with recorded 2026 activity",
-                note: `${formatNumber(totals.new_in_2026)} new in 2026`,
-              },
-              {
-                value: formatNumber(totals.new_in_2026),
-                label: "New in 2026",
-                icon: Sparkles,
-                detail: "Repositories created during 2026",
-                note: `${formatNumber(totals.repos)} repositories indexed`,
-              },
-              {
-                value: formatNumber(totals.unique_commits),
-                label: "Unique commits",
-                icon: GitCommitHorizontal,
-                detail: `${formatNumber(totals.commits_2026)} commits including duplicates`,
-                note: "Deduplicated across the rollup",
-              },
-              {
-                value: formatNumber(totals.merged_prs),
-                label: "Merged pull requests",
-                icon: GitPullRequest,
-                detail: "Across the 2026 shipping window",
-                note: `${formatNumber(octVelocity?.merged_prs ?? 0)} in October · peak velocity`,
-              },
-              {
-                value: formatNumber(totals.releases),
-                label: "Releases shipped",
-                icon: Code2,
-                detail: "Across the all-repos rollup",
-                note: "From first harness to Suit v5",
-              },
-            ].map((k) => (
-              <div className="kpi-card xray-plate" key={k.label}>
-                <div className="kpi-top">
-                  <span className="kpi-label mono">{k.label}</span>
-                  <k.icon size={15} />
-                </div>
-                <div className="kpi-number">{k.value}</div>
-                <p>{k.detail}</p>
-                <span className="kpi-note mono">{k.note}</span>
-              </div>
-            ))}
-          </div>
+        <RecapHero />
+        <RecapStory />
+        <RecapToast />
+        <section id="fleets-collage" className="overview collage-only">
           <div className="collage-panel xray-console-bezel">
             <CornerRivets />
             <div className="collage-well xray-tray">
@@ -454,7 +312,7 @@ function Report() {
                       aria-label="Expand fleet amalgamation collage"
                     >
                       <img
-                        src={fleetData.collage.src}
+                        src={publicAsset(fleetData.collage.src)}
                         width={fleetData.collage.width}
                         height={fleetData.collage.height}
                         alt={`${fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(", ")} — 2026 fleet amalgamation`}
@@ -472,7 +330,10 @@ function Report() {
                       {fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")}.
                       Full, uncropped fleet collage.
                     </DialogDescription>
-                    <img src={fleetData.collage.src} alt="Full fleet amalgamation collage" />
+                    <img
+                      src={publicAsset(fleetData.collage.src)}
+                      alt="Full fleet amalgamation collage"
+                    />
                   </DialogContent>
                 </Dialog>
               ) : (
@@ -496,19 +357,13 @@ function Report() {
               <span>
                 <ImageIcon size={12} />{" "}
                 {fleetData.collage
-                  ? `${fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")} · ${fleetData.collage.width}×${fleetData.collage.height} natural dimensions preserved`
-                  : "Original collage awaiting asset drop"}
+                  ? fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")
+                  : "2026 fleet collage"}
               </span>
-              <span className="mono">
-                <span className="status-dot" /> {fleetData.fleets_present.length}{" "}
-                {fleetData.fleets_present.length === 1 ? "FLEET" : "FLEETS"} PRESENT{" "}
-                <span className="caption-separator">/</span> {fleetData.missing_fleets.length}{" "}
-                FLEETS INCOMING
-              </span>
+              <span className="mono">2026 fleet collage</span>
             </div>
           </div>
         </section>
-        <ChronosDeepDive />
         <section id="landscape" className="report-section">
           <SectionTitle
             number="01"
@@ -576,10 +431,6 @@ function Report() {
                 </div>
               ))}
             </div>
-            <div className="version-note mono">
-              <Terminal size={12} />
-              {data.meta.npm_latest_note}
-            </div>
           </div>
         </section>
         <section id="velocity" className="report-section">
@@ -602,14 +453,7 @@ function Report() {
               <div className="chart-title">
                 <div>
                   <span className="small-label">MONTHLY {metric.label.toUpperCase()}</span>
-                  <div className="chart-total">
-                    {formatNumber(metric.total)}
-                    <span className="mono">in 2026</span>
-                  </div>
                 </div>
-                <span className="chart-legend mono">
-                  <span /> {metric.label}
-                </span>
               </div>
               <div
                 className="chart-wrap xray-tray"
@@ -698,6 +542,9 @@ function Report() {
                   </strong>
                 </div>
               </div>
+              <p className="public-note mono">
+                Monthly chart and milestones cover all repositories, including forks.
+              </p>
             </div>
             <div className="repos-card xray-plate">
               <div className="repos-title">
@@ -705,7 +552,7 @@ function Report() {
                 <span className="small-label">{metric.label.toUpperCase()}</span>
               </div>
               <div className="repo-bars">
-                {[...publicRepos]
+                {[...leaderboardRepos]
                   .sort((a, b) => {
                     const k =
                       metric.key === "unique_commits"
@@ -723,7 +570,7 @@ function Report() {
                         : metric.key === "merged_prs"
                           ? "merged_prs_2026"
                           : "releases_2026";
-                    const max = Math.max(...publicRepos.map((a) => a[k]));
+                    const max = Math.max(...leaderboardRepos.map((a) => a[k]));
                     return (
                       <a
                         key={r.full_name}
@@ -970,7 +817,9 @@ function Report() {
           <div className="fleet-tabs" role="group" aria-label="Fleet selection">
             {[
               { id: "all", title: "All seats" },
-              ...Object.entries(fleetNames).map(([id, title]) => ({ id, title })),
+              ...Object.entries(fleetNames)
+                .filter(([id]) => !fleetData.missing_fleets.includes(id))
+                .map(([id, title]) => ({ id, title })),
             ].map((f) => (
               <button
                 key={f.id}
@@ -1017,82 +866,14 @@ function Report() {
           {seats.length === 0 && (
             <div className="empty-state fleet-empty xray-plate">
               <XRayLogo variant="mark" width={40} />
-              <div className="eyebrow">
-                {fleetData.missing_fleets.includes(fleet)
-                  ? "FLEET DROP INCOMING"
-                  : "NO SEATS IN THIS GROUP"}
-              </div>
-              <h3>
-                {fleetNames[fleet] ?? "Fleet"} is{" "}
-                {fleetData.missing_fleets.includes(fleet)
-                  ? "ready for its next chapter."
-                  : "waiting for matching seats."}
-              </h3>
-              <p>
-                {fleetData.missing_fleets.includes(fleet)
-                  ? "The manifest slot is ready. Member reports and portraits will appear when the fleet drop is added."
-                  : "Choose All groups to see available member reports."}
-              </p>
+              <div className="eyebrow">NO SEATS IN THIS GROUP</div>
+              <h3>No matching fleet members.</h3>
+              <p>Choose All seats and All groups to see the fleet.</p>
             </div>
           )}
         </section>
         <OrgRollup />
-        <section id="media" className="report-section media-section">
-          <SectionTitle
-            number="07"
-            label="THE RECAP"
-            title="The year, brought to life."
-            text="Fleet celebration art and video recaps — all in one place."
-          />
-          <div className="media-grid">
-            {fleetData.doodle_images.length > 0 ? (
-              fleetData.doodle_images.map((m, i) => (
-                <figure key={m.path} className="xray-plate">
-                  <img
-                    src={m.path}
-                    alt={m.alt ?? `Fleet recap illustration ${i + 1}`}
-                    loading="lazy"
-                  />
-                  <figcaption>{m.caption ?? "Fleet recap artwork"}</figcaption>
-                </figure>
-              ))
-            ) : (
-              <div className="media-pending xray-plate">
-                <ImageIcon size={25} />
-                <div>
-                  <h3>Doodle’s celebration gallery</h3>
-                  <p>Recap artwork will appear with the media drop.</p>
-                </div>
-                <span className="incoming mono">Incoming</span>
-              </div>
-            )}
-            {fleetData.video_clips.length > 0 ? (
-              fleetData.video_clips.map((m) => (
-                <figure key={m.path} className="xray-plate">
-                  <video
-                    src={m.path}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    {...(m.poster ? { poster: m.poster } : {})}
-                  />
-                  <figcaption>{m.caption ?? "2026 fleet video recap"}</figcaption>
-                </figure>
-              ))
-            ) : (
-              <div className="media-pending xray-plate">
-                <Play size={25} />
-                <div>
-                  <h3>The 2026 fleet film</h3>
-                  <p>A place for the year’s H.264 / AAC video recaps.</p>
-                </div>
-                <span className="incoming mono">Incoming</span>
-              </div>
-            )}
-          </div>
-        </section>
         <div className="closing-statement">
-          <div className="bifrost-underline closing-bifrost-rail" aria-hidden="true" />
           <span className="eyebrow">THE NEXT CHAPTER STARTS HERE.</span>
           <h2>
             Less noise. More receipts.
@@ -1121,19 +902,9 @@ function Report() {
             <Github size={14} /> Public receipts
           </Receipt>
         </div>
-        <div className="verification-bar xray-tray">
-          <ShieldCheck size={16} className="verification-shield" />
-          <span className="verification-label mono">MANIFEST RECEIPTS</span>
-          <span className="mono">
-            bundle_root <code>{fleetData.bundle_root ?? "awaiting manifest"}</code>
-          </span>
-          <span className="mono">
-            builderCodeHash <code>{fleetData.builderCodeHash ?? "awaiting manifest"}</code>
-          </span>
-        </div>
         <div className="footer-bottom mono">
           <span>Jan 1 – Dec 30, 2026 · America/Chicago</span>
-          <span>Source: supplied public-safe report packet · Dec 30, 2026</span>
+          <span>Sources: public repos and fleet reports · Dec 31, 2026</span>
           <a href="#overview">Back to top ↑</a>
         </div>
       </footer>
@@ -1154,7 +925,7 @@ function SeatCard({ seat: s }: { seat: Seat }) {
       <div className={`seat-portrait group-${s.group}`}>
         {s.portrait && !imageFailed ? (
           <img
-            src={s.portrait}
+            src={publicAsset(s.portrait)}
             alt={`${s.name} celebration portrait`}
             loading="lazy"
             onError={() => setImageFailed(true)}
@@ -1162,10 +933,8 @@ function SeatCard({ seat: s }: { seat: Seat }) {
         ) : (
           <div className="seat-monogram">
             <span>{s.name === "NEAR Scout" ? "N" : s.name.slice(0, 2).toUpperCase()}</span>
-            <span className="portrait-note mono">PORTRAIT PENDING</span>
           </div>
         )}
-        <span className="seat-id mono">{s.id}</span>
         <span className="seat-group">
           {s.group === "core" ? (
             <Code2 size={13} />
@@ -1185,8 +954,8 @@ function SeatCard({ seat: s }: { seat: Seat }) {
           <span className="small-label">THE HARD LESSON</span>
           <p>“{s.lesson}”</p>
         </div>
-        {s.report && <Receipt href={s.report}>Read member report</Receipt>}
-        {s.receipt && <Receipt href={s.receipt}>Public receipt</Receipt>}
+        {s.report && <Receipt href={publicAsset(s.report)}>Read member report</Receipt>}
+        {s.receipt && <Receipt href={publicAsset(s.receipt)}>Public receipt</Receipt>}
       </div>
     </article>
   );

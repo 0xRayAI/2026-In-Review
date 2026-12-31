@@ -11,12 +11,13 @@ import { ArrowUpRight, Github } from "lucide-react";
 import {
   chronosData,
   chronosMonthly,
+  orgListOwners,
+  orgListRepos,
+  orgListTotals,
   publicReposForOwner,
   publicReposOutsideOwners,
   repoUrl,
   rollupNote,
-  rollupOwners,
-  rollupTotals,
 } from "@/lib/rollup";
 import { formatNumber, shortDate } from "@/lib/report";
 
@@ -42,16 +43,25 @@ export function ChronosDeepDive() {
   const monthly = chronosMonthly();
   const readme = chronosData.readme;
   return (
-    <section id="chronos" className="report-section chronos-section">
+    <section id="chronos-deep-dive" className="report-section chronos-section">
       <div className="section-heading">
         <div>
           <div className="eyebrow">
             <span>FEATURED</span> / DEEP DIVE
           </div>
-          <h2>{readme.title}</h2>
-          <p className="chronos-tagline">{readme.tagline_verbatim}</p>
+          <h2>Chronos · Temporal Resonance Engine</h2>
+          <p className="chronos-tagline">
+            {readme.tagline_verbatim
+              .split(/(\*\*[^*]+\*\*)/g)
+              .map((part, i) =>
+                part.startsWith("**") && part.endsWith("**") ? (
+                  <strong key={i}>{part.slice(2, -2)}</strong>
+                ) : (
+                  part
+                ),
+              )}
+          </p>
         </div>
-        <span className="section-tag mono">{chronosData.repository}</span>
       </div>
       <div className="chronos-panel xray-console-bezel">
         <CornerRivets />
@@ -198,8 +208,11 @@ function RepoList({ repos }: { repos: ReturnType<typeof publicReposForOwner> }) 
           </a>
           {repo.new_in_2026 && <span className="new-badge mono">NEW 2026</span>}
           <span className="mono org-repo-meta">
-            {formatNumber(repo.unique_shas_2026)} commits · {formatNumber(repo.merged_prs_2026)} PRs
-            · {formatNumber(repo.releases_2026)} releases
+            {[
+              `${formatNumber(repo.unique_shas_2026)} ${repo.unique_shas_2026 === 1 ? "commit" : "commits"}`,
+              `${formatNumber(repo.merged_prs_2026)} ${repo.merged_prs_2026 === 1 ? "PR" : "PRs"}`,
+              `${formatNumber(repo.releases_2026)} ${repo.releases_2026 === 1 ? "release" : "releases"}`,
+            ].join(" · ")}
           </span>
         </li>
       ))}
@@ -208,7 +221,7 @@ function RepoList({ repos }: { repos: ReturnType<typeof publicReposForOwner> }) 
 }
 
 export function OrgRollup() {
-  const outside = publicReposOutsideOwners();
+  const outside = orgListRepos(publicReposOutsideOwners());
   return (
     <section id="orgs" className="report-section">
       <div className="section-heading">
@@ -218,16 +231,16 @@ export function OrgRollup() {
           </div>
           <h2>All the work, by org.</h2>
           <p>
-            {formatNumber(rollupTotals.repos)} repositories ·{" "}
-            {formatNumber(rollupTotals.public_repos)} public ·{" "}
-            {formatNumber(rollupTotals.private_repos)} private ·{" "}
-            {formatNumber(rollupTotals.active_repos)} active ·{" "}
-            {formatNumber(rollupTotals.new_in_2026)} new in 2026.
+            {formatNumber(orgListTotals.repos)} repositories ·{" "}
+            {formatNumber(orgListTotals.public_repos)} public ·{" "}
+            {formatNumber(orgListTotals.private_repos)} private ·{" "}
+            {formatNumber(orgListTotals.active_repos)} active ·{" "}
+            {formatNumber(orgListTotals.new_in_2026)} new in 2026.
           </p>
         </div>
       </div>
       <div className="org-grid">
-        {rollupOwners.map((org) => (
+        {orgListOwners.map((org) => (
           <article className="org-card xray-plate" key={org.owner}>
             <CornerRivets />
             <h3>{org.owner}</h3>
@@ -263,13 +276,7 @@ export function OrgRollup() {
                 <dd className="mono">{formatNumber(org.releases)}</dd>
               </div>
             </dl>
-            {org.private_repos > 0 && (
-              <p className="org-private mono">
-                Private work: {formatNumber(org.private_repos)} repositories, shown only as this
-                aggregate.
-              </p>
-            )}
-            <RepoList repos={publicReposForOwner(org.owner)} />
+            <RepoList repos={orgListRepos(publicReposForOwner(org.owner))} />
           </article>
         ))}
       </div>

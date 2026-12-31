@@ -185,7 +185,7 @@ input:focus-visible {
 .desktop-nav a.active:after {
   content: "";
   height: 2px;
-  background: var(--primary);
+  background: #5ad6de;
   width: 100%;
   position: absolute;
   bottom: 0;
@@ -2275,7 +2275,7 @@ h4,
 
 .desktop-nav a.active {
   color: var(--foreground);
-  border-bottom-color: var(--primary);
+  border-bottom-color: #5ad6de;
 }
 
 .year-tag {
@@ -3005,4 +3005,469 @@ h4,
   .desktop-nav {
     gap: 14px;
   }
+}
+
+/* ===== 0xRay 2026 recap restyle: brand standard type, color and story beats ===== */
+@font-face {
+  font-family: "Black Ops One";
+  src: url("/assets/fonts/BlackOpsOne-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Black Ops One Wordmark";
+  src: url("/assets/fonts/BlackOpsOne-Wordmark.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Chakra Petch";
+  src: url("/assets/fonts/ChakraPetch-Bold.ttf") format("truetype");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/assets/fonts/BarlowCondensed-SemiBold.ttf") format("truetype");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Barlow Condensed";
+  src: url("/assets/fonts/BarlowCondensed-Bold.ttf") format("truetype");
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --background: #04060c;
+  --foreground: #eceeec;
+  --body-ink: #e6ebff;
+  --muted-foreground: #a8b2bc;
+  --slab: #080c14;
+  --tray: #080c14;
+  --card: #080c14;
+  --cyan: #5ad6de;
+  --bifrost-rail: linear-gradient(
+    90deg,
+    #eb3434 0%,
+    #f58c1e 20%,
+    #f5dc28 40%,
+    #3cc85a 60%,
+    #328cf5 80%,
+    #9646e6 100%
+  );
+}
+
+body {
+  background: #04060c;
+  color: #e6ebff;
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-weight: 600;
+  font-size: 18px;
+}
+
+h1,
+h2,
+h3,
+h4,
+.brand-blaze,
+.section-heading h2,
+.kpi-number,
+.chart-total {
+  font-family: "Black Ops One", sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: #eceeec;
+}
+
+.eyebrow,
+.small-label,
+.mono,
+.desktop-nav a,
+.brand-sub,
+.year-tag,
+.section-tag,
+.pill,
+.receipt,
+.seat-role,
+.beat-kicker,
+.beat-source {
+  font-family: "Chakra Petch", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+p,
+li,
+dd,
+dt,
+figcaption {
+  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+.section-heading h2 {
+  font-size: clamp(34px, 4.4vw, 64px);
+  line-height: 1.05;
+}
+
+.section-heading p,
+.quarter-card p,
+.seat-copy p,
+.takeaway-item p {
+  font-size: 19px;
+  line-height: 1.35;
+}
+
+.eyebrow {
+  color: #5ad6de;
+}
+
+/* Hero */
+.recap-hero {
+  padding: 56px 0 24px;
+  display: grid;
+  gap: 28px;
+}
+.recap-hero-copy {
+  text-align: left;
+  max-width: 980px;
+}
+.recap-hero-title {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: 10px 0 14px;
+  font-family: "Black Ops One", sans-serif;
+  font-size: clamp(48px, 7vw, 120px);
+  line-height: 1;
+  color: #eceeec;
+}
+.recap-hero-logo {
+  width: clamp(220px, 30vw, 380px);
+  height: auto;
+}
+.recap-hero-year {
+  font-family: "Black Ops One", sans-serif;
+  color: #eceeec;
+}
+.recap-video {
+  margin: 0;
+}
+.recap-video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border: 1px solid rgba(90, 214, 222, 0.35);
+  border-radius: 6px;
+  box-shadow: 0 0 60px rgba(90, 214, 222, 0.12);
+}
+.recap-video figcaption {
+  margin-top: 10px;
+}
+
+/* Beat typography */
+.beat-kicker {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 8px;
+  color: #5ad6de;
+  font-size: clamp(15px, 1.5vw, 22px);
+  line-height: 1.3;
+}
+.beat-index {
+  color: #a8b2bc;
+  font-size: 0.8em;
+}
+.beat-title {
+  margin: 0 0 10px;
+  font-family: "Black Ops One", sans-serif;
+  font-weight: 400;
+  font-size: clamp(40px, 5.6vw, 90px);
+  line-height: 1.02;
+  letter-spacing: 0.01em;
+  color: #eceeec;
+}
+.beat-subline {
+  margin: 0 0 6px;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 600;
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1.2;
+  color: #eceeec;
+}
+.beat-vo {
+  margin: 14px 0 0;
+  font-family: "Barlow Condensed", sans-serif;
+  font-weight: 600;
+  font-size: clamp(19px, 1.6vw, 24px);
+  line-height: 1.35;
+  color: #e6ebff;
+  max-width: 46ch;
+}
+.beat-source {
+  margin: 18px 0 0;
+  font-size: 12px;
+  color: #a8b2bc;
+  letter-spacing: 0.06em;
+  text-transform: none;
+}
+
+.beat {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.beat-flip {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 40px;
+  align-items: center;
+  padding: 72px 0;
+  border-top: 1px solid rgba(90, 214, 222, 0.16);
+}
+.beat-flip .beat-copy {
+  order: 2;
+}
+.beat-flip .beat-art {
+  order: 1;
+}
+.beat-art {
+  margin: 0;
+  display: grid;
+  gap: 14px;
+}
+.beat-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid rgba(90, 214, 222, 0.22);
+}
+.beat-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--bifrost-rail);
+  border-radius: 2px;
+}
+
+.chronos-facts {
+  margin-top: 22px;
+}
+.beat-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.beat-stats > div {
+  background: #080c14;
+  border: 1px solid rgba(90, 214, 222, 0.25);
+  border-radius: 6px;
+  padding: 14px 12px;
+}
+.beat-stats dd {
+  margin: 0;
+  font-family: "Black Ops One", sans-serif;
+  font-size: clamp(30px, 3vw, 44px);
+  color: #5ad6de;
+  line-height: 1;
+}
+.beat-stats dt {
+  margin-top: 6px;
+  font-family: "Chakra Petch", sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 13px;
+  color: #eceeec;
+}
+.beat-receipts {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  display: grid;
+  gap: 6px;
+}
+.beat-receipts a {
+  color: #5ad6de;
+  font-size: 17px;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(90, 214, 222, 0.35);
+}
+.beat-receipts a:hover {
+  color: #78e1ff;
+}
+
+/* Toast and close */
+.recap-toast {
+  position: relative;
+  overflow: hidden;
+  margin: 48px 0;
+  border-radius: 8px;
+  border: 1px solid rgba(90, 214, 222, 0.25);
+  min-height: 560px;
+  display: flex;
+  align-items: flex-end;
+}
+.recap-toast-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+}
+.recap-toast-copy {
+  position: relative;
+  width: 100%;
+  padding: 64px 48px 48px;
+  background: linear-gradient(180deg, rgba(4, 6, 12, 0.2) 0%, rgba(4, 6, 12, 0.88) 55%);
+}
+.recap-glory {
+  color: #ffd166;
+  margin-top: 18px;
+}
+.recap-close {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(90, 214, 222, 0.25);
+}
+.recap-close-logo {
+  display: block;
+  width: clamp(200px, 26vw, 320px);
+  height: auto;
+  margin: 8px 0 10px;
+}
+.collage-only {
+  padding-top: 24px;
+}
+
+@media (max-width: 900px) {
+  .beat {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding: 48px 0;
+  }
+  .beat-flip .beat-copy,
+  .beat-flip .beat-art {
+    order: initial;
+  }
+  .recap-hero {
+    padding-top: 32px;
+  }
+  .recap-toast {
+    min-height: 0;
+  }
+  .recap-toast-copy {
+    padding: 120px 20px 28px;
+  }
+  .beat-stats dd {
+    font-size: 28px;
+  }
+}
+
+.recap-wordmark {
+  font-family: "Black Ops One Wordmark", sans-serif;
+  font-weight: 400;
+  font-size: clamp(64px, 9vw, 132px);
+  line-height: 0.95;
+  color: #eceeec;
+  letter-spacing: 0.01em;
+}
+.recap-wordmark-close {
+  display: block;
+  font-size: clamp(56px, 7vw, 104px);
+  margin: 6px 0 10px;
+}
+.recap-hero-title {
+  gap: 0.3em;
+  flex-wrap: nowrap;
+}
+.recap-toast-copy {
+  background: linear-gradient(
+    90deg,
+    rgba(4, 6, 12, 0.94) 0%,
+    rgba(4, 6, 12, 0.82) 45%,
+    rgba(4, 6, 12, 0.45) 100%
+  );
+}
+.recap-toast-bg {
+  opacity: 0.7;
+}
+@media (max-width: 900px) {
+  .recap-toast-copy {
+    background: linear-gradient(180deg, rgba(4, 6, 12, 0.55) 0%, rgba(4, 6, 12, 0.92) 40%);
+  }
+}
+
+.recap-hero-year {
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .recap-wordmark {
+    font-size: 60px;
+  }
+  .recap-hero-title {
+    font-size: 44px;
+  }
+}
+
+/* Closing panel: brand palette */
+.closing-statement {
+  background: radial-gradient(circle at 50% 0%, rgba(90, 214, 222, 0.14), transparent 60%), #080c14;
+  border: 1px solid rgba(90, 214, 222, 0.25);
+  border-top: 3px solid #5ad6de;
+  color: #eceeec;
+}
+.closing-statement .eyebrow {
+  color: #5ad6de;
+}
+.closing-statement h2 {
+  color: #eceeec;
+}
+.closing-statement h2 span {
+  color: #5ad6de;
+}
+.closing-statement .primary-button {
+  background: #5ad6de;
+  color: #04060c;
+  border: 1px solid #5ad6de;
+  box-shadow: 0 6px 18px rgba(90, 214, 222, 0.18);
+}
+.closing-statement .primary-button:hover,
+.closing-statement .primary-button:focus-visible {
+  background: #78e1ff;
+  border-color: #78e1ff;
+  color: #04060c;
+  box-shadow: 0 8px 24px rgba(90, 214, 222, 0.28);
+}
+
+#orgs + .closing-statement {
+  margin-top: 56px;
+}
+
+.brand-inline-wordmark {
+  font-family: "Black Ops One Wordmark", sans-serif;
+  font-weight: 400;
+  text-transform: none;
+}
+
+.footer-top + .footer-bottom {
+  margin-top: 20px;
+}
+.chart-card > .public-note {
+  margin: 16px 0 0;
 }

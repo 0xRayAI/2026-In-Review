@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import { useId, type SVGProps } from "react";
 
 type XRayLogoProps = Omit<SVGProps<SVGSVGElement>, "width" | "height"> & {
   variant?: "wordmark" | "mark";
@@ -6,7 +6,7 @@ type XRayLogoProps = Omit<SVGProps<SVGSVGElement>, "width" | "height"> & {
 };
 
 /**
- * Canonical 0xRay stencil wordmark & mark (digit 0 + xRay + #E45809 hazard slash).
+ * Canonical 0xRay stencil wordmark & mark (digit 0 with a #E45809 hazard slash, clean xRay).
  */
 export function XRayLogo({
   variant = "wordmark",
@@ -14,6 +14,10 @@ export function XRayLogo({
   className,
   ...rest
 }: XRayLogoProps) {
+  const instanceId = useId().replace(/:/g, "");
+  const frameId = "xray-mark-frame-" + instanceId;
+  const maskId = "xray-stencil-bridges-" + instanceId;
+
   if (variant === "mark") {
     return (
       <svg
@@ -27,13 +31,9 @@ export function XRayLogo({
         {...rest}
       >
         <defs>
-          <linearGradient id="xray-mark-frame" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={frameId} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#32363E" />
             <stop offset="100%" stopColor="#121418" />
-          </linearGradient>
-          <linearGradient id="xray-mark-slash" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#F06818" />
-            <stop offset="100%" stopColor="#DC5812" />
           </linearGradient>
         </defs>
         <rect
@@ -43,7 +43,7 @@ export function XRayLogo({
           height="60"
           rx="10"
           fill="#08090B"
-          stroke="url(#xray-mark-frame)"
+          stroke={"url(#" + frameId + ")"}
           strokeWidth="2.5"
         />
         <rect
@@ -69,8 +69,16 @@ export function XRayLogo({
           d="M33.5 21h6.8l4.7 8.2 4.7-8.2h6.6l-7.9 11.4L56.6 45h-6.8l-4.9-8.6L40 45h-6.6l8.1-12.5L33.5 21z"
           fill="#EBEBEB"
         />
-        {/* Diagonal hazard-orange slash through x */}
-        <polygon points="31,47 53,16 58,19 36,50" fill="url(#xray-mark-slash)" />
+        {/* Hazard-orange slash through the zero; the x stays clean */}
+        <line
+          x1="14.5"
+          y1="40"
+          x2="21.5"
+          y2="24"
+          stroke="#E45809"
+          strokeWidth="3.5"
+          strokeLinecap="round"
+        />
         {/* Subtle hazard spatter on 0 */}
         <circle cx="12.5" cy="15.5" r="1.6" fill="#E45809" />
       </svg>
@@ -90,12 +98,7 @@ export function XRayLogo({
       {...rest}
     >
       <defs>
-        <linearGradient id="xray-slash-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#F06818" />
-          <stop offset="55%" stopColor="#E45809" />
-          <stop offset="100%" stopColor="#DC5812" />
-        </linearGradient>
-        <mask id="xray-stencil-bridges">
+        <mask id={maskId}>
           <rect x="0" y="0" width="254" height="100" fill="#FFFFFF" />
           {/* Stencil bridge cuts on 0 */}
           <rect x="26" y="14" width="5" height="16" fill="#000000" />
@@ -108,7 +111,7 @@ export function XRayLogo({
           <rect x="220" y="66" width="4" height="12" fill="#000000" />
         </mask>
       </defs>
-      <g mask="url(#xray-stencil-bridges)">
+      <g mask={"url(#" + maskId + ")"}>
         {/* Digit 0 */}
         <path
           d="M16 18h25c8 0 13 5 13 13v38c0 8-5 13-13 13H16c-8 0-13-5-13-13V31c0-8 5-13 13-13zm3 12v40h19V30H19z"
@@ -135,9 +138,9 @@ export function XRayLogo({
           fill="#EBEBEB"
         />
       </g>
-      {/* Bold diagonal #E45809 hazard-orange slash bands through x */}
-      <polygon points="56,84 101,18 111,24 66,90" fill="url(#xray-slash-grad)" />
-      <polygon points="73,88 109,35 115,39 79,92" fill="#E45809" opacity="0.82" />
+      {/* Hazard-orange slash through the zero; the x stays clean */}
+      <line x1="9" y1="73" x2="48" y2="27" stroke="#04060C" strokeWidth="13" />
+      <line x1="9" y1="73" x2="48" y2="27" stroke="#E45809" strokeWidth="8" />
       {/* Subtle hazard accent spatters on 0 and y */}
       <circle cx="11" cy="21" r="3" fill="#E45809" />
       <rect x="46" y="79" width="7" height="3.2" rx="1" fill="#DC5812" />
