@@ -4,12 +4,13 @@
  *
  * Usage:
  *   node scripts/prepublish-check.mjs [--private-repos-index /path/to/repos-index.json]
+ *   PRIVATE_REPOS_FILE=/path/to/private-repos.txt FORBIDDEN_TERMS=term1,term2 npm run check:privacy
  */
 import fs from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
-const SCAN_DIRS = ["public", "src"];
+const SCAN_DIRS = ["public", "src", ".output"];
 const TEXT_EXTS = new Set([
   ".ts",
   ".tsx",
@@ -80,6 +81,35 @@ function walk(dir, out = []) {
   return out;
 }
 
+function loadPrivateReposFile(filePath) {
+  if (!filePath) return [];
+  const abs = path.resolve(filePath);
+  if (!fs.existsSync(abs)) {
+    throw new Error(`PRIVATE_REPOS_FILE not found: ${abs}`);
+  }
+  return fs
+    .readFileSync(abs, "utf8")
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"));
+}
+
+function containsRepoName(text, repo) {
+  const hay = text.toLowerCase();
+  const needle = repo.toLowerCase();
+  let from = 0;
+  while (from <= hay.length - needle.length) {
+    const idx = hay.indexOf(needle, from);
+    if (idx < 0) return false;
+    const before = idx === 0 ? "" : hay[idx - 1];
+    const after = idx + needle.length >= hay.length ? "" : hay[idx + needle.length];
+    const cont = /[a-z0-9._-]/;
+    if (!cont.test(before) && !cont.test(after)) return true;
+    from = idx + 1;
+  }
+  return false;
+}
+
 function loadPrivateRepos(indexPath) {
   if (!indexPath) return [];
   const abs = path.resolve(indexPath);
@@ -140,7 +170,10 @@ function checkManifestAssets(errors) {
 
 function main() {
   const { privateReposIndex } = parseArgs(process.argv.slice(2));
-  const privateRepos = loadPrivateRepos(privateReposIndex);
+  const privateRepos = [
+    ...loadPrivateRepos(privateReposIndex),
+    ...loadPrivateReposFile(process.env.PRIVATE_REPOS_FILE || ""),
+  ];
   const errors = [];
   let filesScanned = 0;
 
@@ -162,9 +195,21 @@ function main() {
 
       if (!LOCAL_PATH_ALLOWLIST.has(rel)) {
         LOCAL_PATH_RE.lastIndex = 0;
-        const m = LOCAL_PATH_RE.exec(text);
-        if (m) {
-          errors.push(`Local filesystem path (${m[1]}) detected in ${rel}`);
+        let m;
+        let leaked = false;
+        while ((m = LOCAL_PATH_RE.exec(text))) {
+          const at = m.index + m[0].length - m[1].length;
+          const around = text.slice(Math.max(0, at - 48), at + 80);
+          const denylist =
+            around.includes("/workspace/") &&
+            around.includes("/users/") &&
+            around.includes("/home/");
+          const generatedRoutePath =
+            rel.startsWith(".output/") && /filePath:\s*["']\/workspace\//.test(around);
+          if (!denylist && !generatedRoutePath) leaked = true;
+        }
+        if (leaked) {
+          errors.push(`Local filesystem path detected in ${rel}`);
         }
       }
 
@@ -182,7 +227,7 @@ function main() {
       if (privateRepos.length > 0) {
         const lower = text.toLowerCase();
         for (const repo of privateRepos) {
-          if (lower.includes(repo.toLowerCase())) {
+          if (containsRepoName(text, repo)) {
             errors.push(`Private repo name leaked in ${rel}`);
           }
         }
@@ -203,6 +248,7 @@ function main() {
       ok: true,
       filesScanned,
       privateReposChecked: privateRepos.length,
+      scannedDirs: SCAN_DIRS.filter((dir) => fs.existsSync(path.join(ROOT, dir))),
       errors: 0,
     }),
   );

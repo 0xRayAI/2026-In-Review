@@ -16,6 +16,7 @@ import {
   Terminal,
   Trophy,
   Users,
+  Layers3,
   Image as ImageIcon,
   Play,
   Maximize2,
@@ -42,6 +43,8 @@ import {
 } from "@/components/ui/dialog";
 import { XRayLogo } from "@/components/XRayLogo";
 import { eoy2026 as data } from "@/data/eoy2026";
+import { ChronosDeepDive, OrgRollup } from "@/components/ReviewSections";
+import { monthlySeries, publicRepos, rollupTotals } from "@/lib/rollup";
 import rawManifest from "../../public/amalgamation-manifest.json";
 import { adaptManifest, type Seat } from "@/lib/adaptManifest";
 import {
@@ -53,6 +56,7 @@ import {
 } from "@/lib/report";
 
 const kpis = data.meta.kpis;
+const totals = rollupTotals;
 const fleetData = adaptManifest(rawManifest);
 
 export const Route = createFileRoute("/")({
@@ -68,7 +72,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Blaze🔥 — 2026 Year in Review" },
       {
         property: "og:description",
-        content: `${formatNumber(kpis.unique_commits_2026)} unique commits. ${formatNumber(kpis.merged_prs_2026)} merged PRs. One year of building verified autonomous fleets.`,
+        content: `${formatNumber(totals.unique_commits)} unique commits. ${formatNumber(totals.merged_prs)} merged PRs. One year of building verified autonomous fleets.`,
       },
       { property: "og:type", content: "website" },
       { property: "og:image", content: "/assets/fleet-collage-2026.jpg" },
@@ -81,12 +85,14 @@ export const Route = createFileRoute("/")({
 
 const nav = [
   ["overview", "Overview"],
+  ["chronos", "Chronos"],
   ["landscape", "AI Landscape"],
   ["velocity", "Velocity"],
   ["arc", "Arc Graph"],
   ["pinnacles", "Pinnacles"],
   ["x-footprint", "X Footprint"],
   ["fleet", "Fleet Collage"],
+  ["orgs", "By Org"],
   ["media", "Media"],
 ];
 
@@ -97,19 +103,19 @@ const metrics: { key: VelocityMetricKey; label: string; unit: string; total: num
     key: "unique_commits",
     label: "Unique commits",
     unit: "commits",
-    total: kpis.unique_commits_2026,
+    total: totals.unique_commits,
   },
   {
     key: "merged_prs",
     label: "Merged PRs",
     unit: "PRs",
-    total: kpis.merged_prs_2026,
+    total: totals.merged_prs,
   },
   {
     key: "releases",
     label: "Releases",
     unit: "releases",
-    total: kpis.releases_2026,
+    total: totals.releases,
   },
 ];
 
@@ -124,10 +130,9 @@ const pinnacleNodes = data.arc_nodes.filter((n) => n.kind === "pinnacle");
 const pinnacleCount = pinnacleNodes.length;
 const failureCount = data.arc_nodes.filter((n) => n.kind === "failure").length;
 const totalSeatCount = Object.values(fleetData.fleets).reduce((sum, list) => sum + list.length, 0);
-const marVelocity = data.monthly_velocity.find((m) => m.label === "Mar");
-const julVelocity = data.monthly_velocity.find((m) => m.label === "Jul");
-const octVelocity = data.monthly_velocity.find((m) => m.label === "Oct");
-const xrayRepo = data.top_public_repos.find((r) => r.name === "0xRayAI/xray");
+const marVelocity = monthlySeries.find((m) => m.label === "Mar");
+const julVelocity = monthlySeries.find((m) => m.label === "Jul");
+const octVelocity = monthlySeries.find((m) => m.label === "Oct");
 
 function Receipt({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -382,35 +387,49 @@ function Report() {
               </div>
             </div>
           </div>
-          <div className="kpi-grid">
+          <div className="kpi-grid kpi-grid-six">
             {[
               {
-                value: formatNumber(kpis.unique_commits_2026),
-                label: "Unique commits",
-                icon: GitCommitHorizontal,
-                detail: `${formatNumber(kpis.raw_default_branch_commits_2026)} incl. forks · ${kpis.repos_indexed} indexed repos`,
-                note: `55 public / 43 private · ${kpis.repos_active_2026} active`,
+                value: formatNumber(totals.repos),
+                label: "Repositories",
+                icon: Layers3,
+                detail: `${formatNumber(totals.public_repos)} public / ${formatNumber(totals.private_repos)} private`,
+                note: "All indexed owners",
               },
               {
-                value: formatNumber(kpis.merged_prs_2026),
+                value: formatNumber(totals.active_repos),
+                label: "Active in 2026",
+                icon: Radio,
+                detail: "Repositories with recorded 2026 activity",
+                note: `${formatNumber(totals.new_in_2026)} new in 2026`,
+              },
+              {
+                value: formatNumber(totals.new_in_2026),
+                label: "New in 2026",
+                icon: Sparkles,
+                detail: "Repositories created during 2026",
+                note: `${formatNumber(totals.repos)} repositories indexed`,
+              },
+              {
+                value: formatNumber(totals.unique_commits),
+                label: "Unique commits",
+                icon: GitCommitHorizontal,
+                detail: `${formatNumber(totals.commits_2026)} commits including duplicates`,
+                note: "Deduplicated across the rollup",
+              },
+              {
+                value: formatNumber(totals.merged_prs),
                 label: "Merged pull requests",
                 icon: GitPullRequest,
                 detail: "Across the 2026 shipping window",
                 note: `${formatNumber(octVelocity?.merged_prs ?? 0)} in October · peak velocity`,
               },
               {
-                value: formatNumber(kpis.releases_2026),
+                value: formatNumber(totals.releases),
                 label: "Releases shipped",
                 icon: Code2,
-                detail: `${kpis.published_releases_2026} published · ${xrayRepo?.releases ?? 68} on 0xRayAI/xray`,
+                detail: "Across the all-repos rollup",
                 note: "From first harness to Suit v5",
-              },
-              {
-                value: formatNumber(kpis.x_authored_impressions_2026),
-                label: "Authored X impressions",
-                icon: Radio,
-                detail: `${formatNumber(kpis.x_authored_posts_2026)} posts · two public accounts`,
-                note: "@Blaze0x1 + @0xRayAI",
               },
             ].map((k) => (
               <div className="kpi-card xray-plate" key={k.label}>
@@ -489,6 +508,7 @@ function Report() {
             </div>
           </div>
         </section>
+        <ChronosDeepDive />
         <section id="landscape" className="report-section">
           <SectionTitle
             number="01"
@@ -598,7 +618,7 @@ function Report() {
               >
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
-                    data={data.monthly_velocity}
+                    data={monthlySeries}
                     margin={{ top: 28, right: 18, bottom: 0, left: -18 }}
                   >
                     <defs>
@@ -642,7 +662,7 @@ function Report() {
                       stroke="#3DE0E8"
                       strokeWidth={2.5}
                       fill="url(#velocity-fill)"
-                      animationDuration={400}
+                      isAnimationActive={false}
                     />
                     <ReferenceDot
                       x="Oct"
@@ -685,24 +705,29 @@ function Report() {
                 <span className="small-label">{metric.label.toUpperCase()}</span>
               </div>
               <div className="repo-bars">
-                {[...data.top_public_repos]
+                {[...publicRepos]
                   .sort((a, b) => {
                     const k =
                       metric.key === "unique_commits"
-                        ? "commits"
-                        : (metric.key as "merged_prs" | "releases");
+                        ? "unique_shas_2026"
+                        : metric.key === "merged_prs"
+                          ? "merged_prs_2026"
+                          : "releases_2026";
                     return b[k] - a[k];
                   })
+                  .slice(0, 6)
                   .map((r, i) => {
                     const k =
                       metric.key === "unique_commits"
-                        ? "commits"
-                        : (metric.key as "merged_prs" | "releases");
-                    const max = Math.max(...data.top_public_repos.map((a) => a[k]));
+                        ? "unique_shas_2026"
+                        : metric.key === "merged_prs"
+                          ? "merged_prs_2026"
+                          : "releases_2026";
+                    const max = Math.max(...publicRepos.map((a) => a[k]));
                     return (
                       <a
-                        key={r.name}
-                        href={r.url}
+                        key={r.full_name}
+                        href={`https://github.com/${r.full_name}`}
                         target="_blank"
                         rel="noreferrer"
                         className="repo-row"
@@ -710,7 +735,7 @@ function Report() {
                         <div className="repo-row-top">
                           <span>
                             <span className="repo-rank mono">0{i + 1}</span>
-                            {r.name}
+                            {r.full_name}
                           </span>
                           <span className="mono">{formatNumber(r[k])}</span>
                         </div>
@@ -1011,6 +1036,7 @@ function Report() {
             </div>
           )}
         </section>
+        <OrgRollup />
         <section id="media" className="report-section media-section">
           <SectionTitle
             number="07"

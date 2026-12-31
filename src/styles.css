@@ -2848,3 +2848,161 @@ h4,
     padding: 12px;
   }
 }
+
+/* All-repos rollup, Chronos deep dive */
+.kpi-grid-six {
+  grid-template-columns: repeat(3, 1fr);
+}
+.chronos-panel {
+  margin-top: 8px;
+}
+.chronos-inner {
+  padding: 22px;
+  border-radius: 8px;
+}
+.chronos-tagline {
+  color: var(--cyan);
+  font-family: "JetBrains Mono", monospace;
+}
+.chronos-lede {
+  color: var(--body-ink);
+  max-width: 78ch;
+}
+.chronos-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+.chronos-stat {
+  padding: 16px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.chronos-links,
+.chronos-releases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 18px;
+}
+.chronos-chart {
+  height: 240px;
+  margin-bottom: 18px;
+}
+.chronos-timeline {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 18px;
+  display: grid;
+  gap: 10px;
+}
+.chronos-milestone {
+  padding: 14px 16px;
+  border-radius: 8px;
+  display: grid;
+  gap: 6px;
+}
+.chronos-date,
+.chronos-kind {
+  color: var(--cyan);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.chronos-case {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 8px;
+}
+.chronos-case h3 {
+  margin: 6px 0;
+}
+.org-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+.org-card,
+.org-outside {
+  padding: 20px;
+  border-radius: 10px;
+}
+.org-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 14px;
+  margin: 12px 0;
+}
+.org-stats div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  padding-bottom: 4px;
+}
+.org-stats dt {
+  color: var(--muted-foreground);
+}
+.org-private {
+  color: var(--brass);
+  font-size: 11px;
+}
+.org-repo-list {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: grid;
+  gap: 6px;
+}
+.org-repo-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+}
+.org-repo-list a {
+  color: var(--cyan);
+}
+.new-badge {
+  color: #08090b;
+  background: var(--brass);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.org-repo-meta {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.org-outside {
+  margin-top: 14px;
+}
+@media (max-width: 900px) {
+  .kpi-grid-six,
+  .org-grid,
+  .chronos-case,
+  .chronos-stats {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 760px) {
+  .kpi-grid-six {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Fit the longer desktop nav so the year tag stays inside the viewport */
+@media (min-width: 1101px) {
+  .topbar {
+    gap: 16px;
+    padding-right: 28px;
+  }
+  .desktop-nav {
+    gap: 14px;
+  }
+}
