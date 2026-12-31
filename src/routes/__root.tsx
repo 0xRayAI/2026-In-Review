@@ -75,19 +75,16 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Blaze — 2026 Year in Review" },
+      { title: "Blaze🔥 — 2026 Year in Review" },
       {
         name: "description",
-        content: "Blaze’s 2026 journey from single CLI agents to verified autonomous fleets.",
+        content: "Blaze🔥’s 2026 journey from single CLI agents to verified autonomous fleets.",
       },
-      { name: "author", content: "Blaze" },
-      { property: "og:title", content: "Blaze — 2026 Year in Review" },
+      { name: "author", content: "Blaze🔥" },
+      { property: "og:title", content: "Blaze🔥 — 2026 Year in Review" },
       {
         property: "og:description",
         content: "A year of shipping, hard lessons, and verified autonomous fleets.",
@@ -106,7 +103,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Chakra+Petch:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap",
       },
     ],
   }),
@@ -135,7 +132,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>
   );

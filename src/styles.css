@@ -31,16 +31,46 @@
 }
 :root {
   color-scheme: dark;
-  --background: oklch(0.15 0.013 266);
-  --foreground: oklch(0.97 0.006 264);
-  --card: oklch(0.19 0.021 266);
-  --secondary: oklch(0.23 0.02 266);
-  --muted-foreground: oklch(0.7 0.029 257);
-  --primary: oklch(0.77 0.165 70);
-  --success: oklch(0.7 0.16 163);
-  --destructive: oklch(0.64 0.2 25);
-  --border: oklch(1 0 0 / 0.085);
-  --subtle: oklch(0.56 0.028 261);
+
+  /* Ground & Metal Depth Stack (void -> slab -> recessed tray -> raised plaque) */
+  --background: #08090b;
+  --slab: #16171a;
+  --tray: #0e1013;
+  --card: #1f2125;
+  --card-hi: #292c32;
+  --secondary: #25282e;
+
+  /* Ink */
+  --foreground: #ebebeb;
+  --body-ink: #d6d8dc;
+  --muted-foreground: #8f96a3;
+  --subtle: #5c6370;
+
+  /* Canonical 0xRay Accents */
+  --primary: #e45809;
+  --primary-deep: #dc5812;
+  --cyan: #5ad6de;
+  --cyan-bright: #3de0e8;
+  --cyan-glow: rgba(61, 224, 232, 0.22);
+  --brass: #f5c518;
+  --success: #22c55e;
+  --destructive: #e05252;
+
+  /* Metal Borders & Bevels */
+  --border: rgba(255, 255, 255, 0.09);
+  --bevel-hi: rgba(255, 255, 255, 0.12);
+  --bevel-lo: rgba(0, 0, 0, 0.78);
+
+  /* Mandatory 6-color Bifrost Rainbow Rail */
+  --bifrost-rail: linear-gradient(
+    90deg,
+    #ef4444 0%,
+    #f97316 20%,
+    #f5c518 40%,
+    #22c55e 60%,
+    #3de0e8 80%,
+    #8b5cf6 100%
+  );
 }
 * {
   box-sizing: border-box;
@@ -2072,5 +2102,723 @@ h1 span {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   0xRay Canonical Visual Overhaul — Cast-Iron, Cyan-Stencil & Bifrost Rail
+   ========================================================================== */
+
+body {
+  background-color: var(--background);
+  background-image:
+    radial-gradient(circle at 15% 0%, rgba(228, 88, 9, 0.075), transparent 45%),
+    radial-gradient(circle at 85% 10%, rgba(90, 214, 222, 0.05), transparent 40%),
+    linear-gradient(rgba(90, 214, 222, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(90, 214, 222, 0.035) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    36px 36px,
+    36px 36px;
+  color: var(--body-ink);
+}
+
+h1,
+h2,
+h3,
+h4,
+.brand-blaze,
+.section-heading h2 {
+  font-family: "Chakra Petch", "Inter", sans-serif;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.eyebrow,
+.small-label {
+  font-family: "JetBrains Mono", monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.eyebrow span {
+  color: var(--cyan);
+}
+
+/* Signature >=4-Depth Layered Plate Primitives */
+.xray-plate {
+  position: relative;
+  background: linear-gradient(155deg, var(--card-hi) 0%, var(--card) 48%, #181a1e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 var(--bevel-hi),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+    0 10px 26px rgba(0, 0, 0, 0.65);
+}
+
+.xray-tray {
+  background: var(--tray);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow:
+    inset 0 3px 12px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
+.xray-console-bezel {
+  position: relative;
+  padding: 16px;
+  background: linear-gradient(145deg, #2c2f35 0%, #1d2026 52%, #15171c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -2px 4px rgba(0, 0, 0, 0.7),
+    0 18px 42px rgba(0, 0, 0, 0.75);
+}
+
+.rivet {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 3;
+  background: radial-gradient(circle at 30% 30%, #6a707c 0%, #2b2e35 60%, #0e1013 100%);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.82),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.rivet.tl {
+  top: 7px;
+  left: 7px;
+}
+
+.rivet.tr {
+  top: 7px;
+  right: 7px;
+}
+
+.rivet.bl {
+  bottom: 7px;
+  left: 7px;
+}
+
+.rivet.br {
+  bottom: 7px;
+  right: 7px;
+}
+
+.bifrost-underline {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background: var(--bifrost-rail);
+  box-shadow: 0 0 12px rgba(61, 224, 232, 0.28);
+  border-radius: 2px;
+}
+
+/* 3.1 Topbar */
+.topbar {
+  background: rgba(14, 16, 19, 0.92);
+  border-bottom: 1px solid rgba(90, 214, 222, 0.18);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+}
+
+.brand {
+  gap: 10px;
+}
+
+.brand-wordmark {
+  display: block;
+  flex-shrink: 0;
+}
+
+.brand-divider {
+  width: 1px;
+  height: 22px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.brand-blaze {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--foreground);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.brand-sub {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--cyan);
+}
+
+.desktop-nav a {
+  font-family: "Chakra Petch", "Inter", sans-serif;
+  text-transform: uppercase;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--muted-foreground);
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+
+.desktop-nav a:hover {
+  color: var(--foreground);
+}
+
+.desktop-nav a.active {
+  color: var(--foreground);
+  border-bottom-color: var(--primary);
+}
+
+.year-tag {
+  background: linear-gradient(145deg, #24272d, #15171b);
+  border: 1px solid rgba(245, 197, 24, 0.38);
+  color: var(--brass);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* 3.2 Hero & Base C Tech-Console HUD */
+.edition-badge {
+  background: var(--tray);
+  border: 1px solid rgba(90, 214, 222, 0.25);
+  color: var(--cyan);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+}
+
+.status-dot {
+  background: var(--cyan-bright);
+  box-shadow: 0 0 8px var(--cyan-bright);
+}
+
+.hero-copy h1 {
+  font-family: "Chakra Petch", "Inter", sans-serif;
+  font-weight: 700;
+  color: var(--foreground);
+  text-shadow: 0 1px 0 #000;
+}
+
+.hero-copy h1 span {
+  color: var(--primary);
+  text-shadow: 0 1px 0 #000;
+}
+
+.primary-button {
+  background: linear-gradient(180deg, #ef6514 0%, #e45809 58%, #cf4c06 100%);
+  color: #08090b;
+  font-family: "Chakra Petch", "Inter", sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(255, 190, 140, 0.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 6px 18px rgba(228, 88, 9, 0.28);
+}
+
+.primary-button:hover {
+  background: linear-gradient(180deg, #f57322 0%, #e45809 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 8px 24px rgba(228, 88, 9, 0.42);
+}
+
+.text-button {
+  background: var(--tray);
+  border: 1px solid rgba(90, 214, 222, 0.35);
+  color: var(--cyan);
+  padding: 10px 16px;
+  border-radius: 7px;
+  font-family: "Chakra Petch", "Inter", sans-serif;
+  font-weight: 600;
+}
+
+.text-button:hover {
+  border-color: var(--cyan-bright);
+  color: var(--foreground);
+  box-shadow: 0 0 16px var(--cyan-glow);
+}
+
+.hero-system {
+  display: block;
+}
+
+.hero-system-inner {
+  position: relative;
+  border-radius: 8px;
+  padding: 18px;
+  overflow: hidden;
+  border: 1px solid rgba(90, 214, 222, 0.24);
+  box-shadow:
+    inset 0 3px 16px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(90, 214, 222, 0.14);
+}
+
+.hero-system .year-outline {
+  font-family: "Black Ops One", sans-serif;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.075);
+}
+
+.orbit {
+  border-color: rgba(90, 214, 222, 0.24);
+}
+
+.orbit-two {
+  border-style: dashed;
+  border-color: rgba(90, 214, 222, 0.3);
+}
+
+.orbit-line {
+  background: rgba(90, 214, 222, 0.16);
+}
+
+.orbit-coordinate {
+  color: var(--cyan);
+}
+
+.system-core {
+  background: radial-gradient(circle at 35% 30%, #24272e, #0c0d10);
+  border: 1.5px solid rgba(90, 214, 222, 0.45);
+  box-shadow:
+    0 0 28px rgba(61, 224, 232, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.system-core span {
+  color: var(--cyan);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.system-node {
+  border-radius: 7px;
+  padding: 8px 12px;
+  color: var(--foreground);
+}
+
+.system-node svg {
+  color: var(--cyan);
+}
+
+.system-node.node-four {
+  padding-bottom: 10px;
+}
+
+.node-bifrost-rail {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 3px;
+  width: auto;
+  height: 2px;
+}
+
+.system-bottom {
+  background: rgba(8, 9, 11, 0.85);
+  border-top: 1px solid rgba(90, 214, 222, 0.16);
+  color: var(--cyan-bright);
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+
+.system-pass {
+  color: var(--success);
+}
+
+/* KPI Plaques */
+.kpi-card {
+  border-top: 3px solid var(--primary);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.kpi-top {
+  color: var(--cyan);
+}
+
+.kpi-label {
+  color: var(--cyan);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.kpi-number {
+  font-family: "Black Ops One", "Chakra Petch", sans-serif;
+  color: var(--foreground);
+  text-shadow: 0 1px 0 #000;
+  letter-spacing: 0.02em;
+}
+
+.kpi-note {
+  display: inline-block;
+  background: var(--tray);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+
+/* 3.3 Fleet Amalgamation Collage Bezel */
+.collage-panel {
+  padding: 18px;
+}
+
+.collage-well {
+  border-radius: 8px;
+  overflow: hidden;
+  background: #08090b;
+  border: 1px solid rgba(90, 214, 222, 0.24);
+}
+
+.collage-trigger span {
+  background: rgba(8, 9, 11, 0.9);
+  border: 1px solid rgba(90, 214, 222, 0.55);
+  color: var(--cyan-bright);
+}
+
+.collage-bifrost-rail {
+  margin-top: 12px;
+  margin-bottom: 10px;
+}
+
+.collage-caption {
+  background: var(--slab);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: var(--body-ink);
+}
+
+/* 3.4 Velocity Chart & Metric Pills */
+.pills {
+  background: var(--tray);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+  padding: 4px;
+  border-radius: 8px;
+}
+
+.pill {
+  color: var(--muted-foreground);
+  font-family: "Chakra Petch", "Inter", sans-serif;
+  font-weight: 600;
+}
+
+.pill.selected {
+  background: var(--primary);
+  color: #08090b;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.chart-card,
+.repos-card {
+  border-radius: 10px;
+  padding: 22px;
+}
+
+.chart-total {
+  font-family: "Black Ops One", "Chakra Petch", sans-serif;
+  color: var(--foreground);
+  text-shadow: 0 1px 0 #000;
+}
+
+.chart-legend span {
+  background: var(--cyan-bright);
+  box-shadow: 0 0 8px var(--cyan-bright);
+}
+
+.chart-wrap {
+  border-radius: 8px;
+  padding: 10px 10px 4px 4px;
+  border: 1px solid rgba(90, 214, 222, 0.18);
+}
+
+.chart-milestones > div {
+  border-radius: 7px;
+  padding: 10px 12px;
+}
+
+.chart-milestones .milestone-month {
+  color: var(--cyan);
+}
+
+.chart-milestones .milestone-peak {
+  border-color: rgba(228, 88, 9, 0.35);
+}
+
+.chart-milestones .milestone-peak strong {
+  color: var(--brass);
+}
+
+.bar-fill {
+  background: linear-gradient(90deg, var(--primary) 0%, var(--cyan-bright) 100%);
+}
+
+/* 3.5 Arc & Pinnacles Signal Hierarchy */
+.arc-controls {
+  padding: 12px 14px;
+  border-radius: 10px;
+}
+
+.arc-row {
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+.arc-row.kind-failure {
+  border-left: 3px solid var(--destructive);
+}
+
+.arc-row.kind-pinnacle {
+  border-left: 3px solid var(--brass);
+}
+
+.arc-detail {
+  padding: 10px 12px;
+  border-radius: 6px;
+  color: var(--body-ink);
+}
+
+.event-badge.failure {
+  color: var(--destructive);
+  background: rgba(224, 82, 82, 0.14);
+  border: 1px solid rgba(224, 82, 82, 0.35);
+}
+
+.event-badge.pinnacle {
+  color: var(--brass);
+  background: rgba(245, 197, 24, 0.14);
+  border: 1px solid rgba(245, 197, 24, 0.35);
+}
+
+.pinnacle-card {
+  border-left: 3px solid var(--brass);
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.pinnacle-serial {
+  font-family: "Black Ops One", sans-serif;
+  color: var(--brass);
+  font-size: 18px;
+  text-shadow: 0 1px 0 #000;
+}
+
+.pinnacle-date {
+  color: var(--cyan);
+}
+
+.receipt {
+  border: 1px solid rgba(90, 214, 222, 0.3);
+  color: var(--cyan);
+  background: rgba(14, 16, 19, 0.7);
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 12px;
+}
+
+.receipt:hover {
+  border-color: var(--cyan-bright);
+  color: var(--foreground);
+  box-shadow: 0 0 12px var(--cyan-glow);
+}
+
+/* X Footprint */
+.x-stat-value {
+  font-family: "Black Ops One", "Chakra Petch", sans-serif;
+  color: var(--foreground);
+  font-size: 28px;
+  text-shadow: 0 1px 0 #000;
+}
+
+.account-avatar.is-blaze {
+  background: rgba(228, 88, 9, 0.18);
+  border: 1px solid rgba(228, 88, 9, 0.45);
+}
+
+.account-avatar.is-xray {
+  background: #08090b;
+  color: var(--foreground);
+  border: 1px solid rgba(228, 88, 9, 0.55);
+  box-shadow: inset 0 -2px 0 var(--primary);
+}
+
+/* 3.6 15-Seat Roster Cards (Base B Riveted Dossier Plaque) */
+.fleet-tab {
+  background: linear-gradient(155deg, #21242a, #17191e);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 2px solid transparent;
+  font-family: "Chakra Petch", "Inter", sans-serif;
+  font-weight: 600;
+}
+
+.fleet-tab.selected {
+  border-top: 3px solid var(--primary);
+  color: var(--foreground);
+  background: linear-gradient(155deg, #292d35, #1b1e24);
+}
+
+.fleet-tab.selected .fleet-count {
+  background: rgba(245, 197, 24, 0.18);
+  color: var(--brass);
+  border: 1px solid rgba(245, 197, 24, 0.4);
+}
+
+.seat-card {
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 16px;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.seat-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(90, 214, 222, 0.35);
+  box-shadow:
+    inset 0 1px 0 var(--bevel-hi),
+    0 14px 30px rgba(0, 0, 0, 0.75);
+}
+
+.seat-portrait {
+  background: var(--tray);
+  border-radius: 8px;
+  overflow: hidden;
+  border-bottom: 2px solid var(--cyan);
+}
+
+.seat-portrait.group-core {
+  border-bottom-color: var(--cyan);
+}
+
+.seat-portrait.group-dist {
+  border-bottom-color: var(--primary);
+}
+
+.seat-portrait.group-trade {
+  border-bottom-color: var(--brass);
+}
+
+.seat-id {
+  background: rgba(8, 9, 11, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--cyan);
+}
+
+.seat-copy {
+  padding-top: 14px;
+}
+
+.seat-copy h3 {
+  font-family: "Chakra Petch", "Inter", sans-serif;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.seat-role {
+  color: var(--cyan);
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.seat-lesson {
+  border-radius: 6px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--primary);
+}
+
+/* 3.7 Closing Statement, Merkle Verification Plate & Footer */
+.closing-statement {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(228, 88, 9, 0.16), transparent 55%),
+    radial-gradient(circle at 50% 100%, rgba(61, 224, 232, 0.12), transparent 55%), var(--slab);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+}
+
+.closing-bifrost-rail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-radius: 0;
+}
+
+.verification-bar {
+  border-radius: 8px;
+  padding: 12px 16px;
+  border: 1px solid rgba(90, 214, 222, 0.22);
+}
+
+.verification-shield {
+  color: var(--brass);
+}
+
+.verification-label {
+  color: var(--cyan);
+}
+
+.verification-bar code {
+  font-family: "JetBrains Mono", monospace;
+  background: rgba(8, 9, 11, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--foreground);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+/* Quarter cards & Takeaway items */
+.quarter-card,
+.takeaway {
+  border-radius: 10px;
+}
+
+.quarter-adaptation,
+.takeaway-item {
+  border-radius: 7px;
+  padding: 12px;
+}
+
+.takeaway-index {
+  color: var(--cyan);
+}
+
+.section-tag {
+  background: var(--tray);
+  border: 1px solid rgba(90, 214, 222, 0.28);
+  color: var(--cyan);
+}
+
+.section-tag.gold {
+  border-color: rgba(245, 197, 24, 0.4);
+  color: var(--brass);
+}
+
+/* Keep mobile topbar crisp at 390px */
+@media (max-width: 640px) {
+  .brand-sub {
+    display: none;
+  }
+  .xray-console-bezel {
+    padding: 12px;
   }
 }

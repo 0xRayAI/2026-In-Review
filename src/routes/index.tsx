@@ -9,7 +9,6 @@ import {
   Code2,
   GitCommitHorizontal,
   GitPullRequest,
-  Layers3,
   Radio,
   Search,
   ShieldCheck,
@@ -41,6 +40,7 @@ import {
   DialogDescription,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { XRayLogo } from "@/components/XRayLogo";
 import { eoy2026 as data } from "@/data/eoy2026";
 import rawManifest from "../../public/amalgamation-manifest.json";
 import { adaptManifest, type Seat } from "@/lib/adaptManifest";
@@ -52,30 +52,33 @@ import {
   type SearchState,
 } from "@/lib/report";
 
+const kpis = data.meta.kpis;
+const fleetData = adaptManifest(rawManifest);
+
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): SearchState => normalizeSearchParams(s),
   head: () => ({
     meta: [
-      { title: "Blaze — 2026 Year in Review & Fleet Amalgamation" },
+      { title: "Blaze🔥 — 2026 Year in Review & Fleet Amalgamation" },
       {
         name: "description",
         content:
-          "From single CLI agents to verified autonomous fleets. Explore Blaze’s 2026 shipping velocity, pivotal lessons, public receipts, and multi-fleet year in review.",
+          "From single CLI agents to verified autonomous fleets. Explore Blaze🔥’s 2026 shipping velocity, pivotal lessons, public receipts, and multi-fleet year in review.",
       },
-      { property: "og:title", content: "Blaze — 2026 Year in Review" },
+      { property: "og:title", content: "Blaze🔥 — 2026 Year in Review" },
       {
         property: "og:description",
-        content:
-          "9,172 unique commits. 1,269 merged PRs. One year of building verified autonomous fleets.",
+        content: `${formatNumber(kpis.unique_commits_2026)} unique commits. ${formatNumber(kpis.merged_prs_2026)} merged PRs. One year of building verified autonomous fleets.`,
       },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/assets/fleet-collage-2026.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/assets/fleet-collage-2026.jpg" },
     ],
   }),
   component: Report,
 });
 
-const fleetData = adaptManifest(rawManifest);
 const nav = [
   ["overview", "Overview"],
   ["landscape", "AI Landscape"],
@@ -84,17 +87,47 @@ const nav = [
   ["pinnacles", "Pinnacles"],
   ["x-footprint", "X Footprint"],
   ["fleet", "Fleet Collage"],
+  ["media", "Media"],
 ];
-const metrics = [
-  { key: "unique_commits", label: "Unique commits", total: 9172 },
-  { key: "merged_prs", label: "Merged PRs", total: 1269 },
-  { key: "releases", label: "Releases", total: 90 },
+
+type VelocityMetricKey = "unique_commits" | "merged_prs" | "releases";
+
+const metrics: { key: VelocityMetricKey; label: string; unit: string; total: number }[] = [
+  {
+    key: "unique_commits",
+    label: "Unique commits",
+    unit: "commits",
+    total: kpis.unique_commits_2026,
+  },
+  {
+    key: "merged_prs",
+    label: "Merged PRs",
+    unit: "PRs",
+    total: kpis.merged_prs_2026,
+  },
+  {
+    key: "releases",
+    label: "Releases",
+    unit: "releases",
+    total: kpis.releases_2026,
+  },
 ];
+
 const fleetNames: Record<string, string> = {
-  "blaze-sc": "Blaze SC Fleet",
+  "blaze-sc": "Blaze🔥 SC Fleet",
   "xray-ai": "0xRayAI Fleet",
   arch1: "Arch1 Local",
 };
+
+const totalArcCount = data.arc_nodes.length;
+const pinnacleNodes = data.arc_nodes.filter((n) => n.kind === "pinnacle");
+const pinnacleCount = pinnacleNodes.length;
+const failureCount = data.arc_nodes.filter((n) => n.kind === "failure").length;
+const totalSeatCount = Object.values(fleetData.fleets).reduce((sum, list) => sum + list.length, 0);
+const marVelocity = data.monthly_velocity.find((m) => m.label === "Mar");
+const julVelocity = data.monthly_velocity.find((m) => m.label === "Jul");
+const octVelocity = data.monthly_velocity.find((m) => m.label === "Oct");
+const xrayRepo = data.top_public_repos.find((r) => r.name === "0xRayAI/xray");
 
 function Receipt({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -104,6 +137,18 @@ function Receipt({ href, children }: { href: string; children: ReactNode }) {
     </a>
   );
 }
+
+function CornerRivets() {
+  return (
+    <>
+      <span className="rivet tl" aria-hidden="true" />
+      <span className="rivet tr" aria-hidden="true" />
+      <span className="rivet bl" aria-hidden="true" />
+      <span className="rivet br" aria-hidden="true" />
+    </>
+  );
+}
+
 function SectionTitle({
   number,
   label,
@@ -130,6 +175,7 @@ function SectionTitle({
     </div>
   );
 }
+
 function Pills({
   label,
   items,
@@ -164,6 +210,7 @@ function Report() {
   const [activeSection, setActiveSection] = useState("overview");
   const [menuOpen, setMenuOpen] = useState(false);
   const [collageFailed, setCollageFailed] = useState(false);
+
   useEffect(() => {
     setReady(true);
     const observer = new IntersectionObserver(
@@ -175,6 +222,7 @@ function Report() {
     document.querySelectorAll("main > section[id]").forEach((s) => observer.observe(s));
     return () => observer.disconnect();
   }, []);
+
   const update = (key: keyof SearchState, value: string) => {
     void navigate({
       to: ".",
@@ -183,6 +231,7 @@ function Report() {
       resetScroll: false,
     });
   };
+
   const metric = metrics.find((m) => m.key === search.metric) ?? metrics[0]!;
   const arc = ["failure", "pinnacle"].includes(search.arc ?? "") ? search.arc! : "all";
   const account = search.account ?? "all";
@@ -192,6 +241,11 @@ function Report() {
   const seats = Object.entries(fleetData.fleets)
     .flatMap(([id, members]) => (fleet === "all" || id === fleet ? members : []))
     .filter((s) => group === "all" || s.group === group);
+
+  const marValue = marVelocity?.[metric.key] ?? 0;
+  const julValue = julVelocity?.[metric.key] ?? 0;
+  const octValue = octVelocity?.[metric.key] ?? 0;
+
   return (
     <div className="report-shell">
       <a className="skip-link" href="#overview">
@@ -199,12 +253,15 @@ function Report() {
       </a>
       <header className="topbar">
         <a href="#overview" className="brand">
-          <span className="brand-mark">
-            <Layers3 size={21} />
-          </span>
-          BLAZE
+          <XRayLogo width={96} className="brand-wordmark" />
           <span className="brand-divider" />
-          <span className="brand-sub">YEAR IN REVIEW</span>
+          <span className="brand-blaze">
+            BLAZE
+            <span className="blaze-fire" aria-hidden="true">
+              🔥
+            </span>
+          </span>
+          <span className="brand-sub">2026 YEAR IN REVIEW</span>
         </a>
         <nav
           aria-label="Report navigation"
@@ -221,9 +278,7 @@ function Report() {
             </a>
           ))}
         </nav>
-        <span className="year-tag">
-          2026 <ArrowUpRight size={12} />
-        </span>
+        <span className="year-tag mono">⚡ 2026</span>
         <button
           className="mobile-menu"
           onClick={() => setMenuOpen(!menuOpen)}
@@ -236,8 +291,10 @@ function Report() {
         <section id="overview" className="overview">
           <div className="hero-grid">
             <div className="hero-copy">
-              <div className="edition-badge">
+              <div className="edition-badge mono">
                 <span className="status-dot" />
+                BLAZE🔥
+                <span className="badge-rule" />
                 2026 YEAR IN REVIEW
                 <span className="badge-rule" />
                 JAN 1 – DEC 30 · CT
@@ -272,145 +329,155 @@ function Report() {
                 <span>Public-safe. Receipt-linked. Built to be verified.</span>
               </div>
             </div>
-            <div className="hero-system" aria-label="2026 fleet system illustration">
-              <div className="system-top mono">
-                <span>
-                  <span className="status-dot" /> SYSTEM EVOLUTION
-                </span>
-                <span>V.2026</span>
-              </div>
-              <div className="year-outline">2026</div>
-              <div className="orbital-grid">
-                <div className="orbit orbit-one" />
-                <div className="orbit orbit-two" />
-                <div className="orbit orbit-three" />
-                <div className="orbit-line horizontal" />
-                <div className="orbit-line vertical" />
-                <div className="system-core">
-                  <Layers3 size={31} />
-                  <span>0xRay</span>
+            <div
+              className="hero-system xray-console-bezel"
+              aria-label="2026 fleet system illustration"
+            >
+              <CornerRivets />
+              <div className="hero-system-inner xray-tray">
+                <div className="system-top mono">
+                  <span>
+                    <span className="status-dot" /> SYSTEM EVOLUTION
+                  </span>
+                  <span>V.2026</span>
                 </div>
-                <div className="system-node node-one">
-                  <Terminal size={17} />
-                  <span>HARNESS</span>
+                <div className="year-outline">2026</div>
+                <div className="orbital-grid">
+                  <div className="orbit orbit-one" />
+                  <div className="orbit orbit-two" />
+                  <div className="orbit orbit-three" />
+                  <div className="orbit-line horizontal" />
+                  <div className="orbit-line vertical" />
+                  <div className="system-core">
+                    <XRayLogo variant="mark" width={42} />
+                    <span className="mono">0xRay</span>
+                  </div>
+                  <div className="system-node node-one xray-plate">
+                    <Terminal size={16} />
+                    <span>HARNESS</span>
+                  </div>
+                  <div className="system-node node-two xray-plate">
+                    <Users size={16} />
+                    <span>FLEETS</span>
+                  </div>
+                  <div className="system-node node-three xray-plate">
+                    <ShieldCheck size={16} />
+                    <span>eXo GATES</span>
+                  </div>
+                  <div className="system-node node-four xray-plate">
+                    <Radio size={16} />
+                    <span>BIFROST</span>
+                    <span className="bifrost-underline node-bifrost-rail" aria-hidden="true" />
+                  </div>
+                  <span className="orbit-coordinate mono">32° / AUTONOMY</span>
                 </div>
-                <div className="system-node node-two">
-                  <Users size={17} />
-                  <span>FLEETS</span>
+                <div className="system-bottom">
+                  <span className="mono">
+                    SINGLE AGENT <ArrowRight size={12} /> VERIFIED FLEET
+                  </span>
+                  <span className="system-pass mono">
+                    <CheckCheck size={13} /> EVOLUTION COMPLETE
+                  </span>
                 </div>
-                <div className="system-node node-three">
-                  <ShieldCheck size={17} />
-                  <span>eXo GATES</span>
-                </div>
-                <div className="system-node node-four">
-                  <Radio size={17} />
-                  <span>BIFROST</span>
-                </div>
-                <span className="orbit-coordinate">32° / AUTONOMY</span>
-              </div>
-              <div className="system-bottom">
-                <span className="mono">
-                  SINGLE AGENT <ArrowRight size={12} /> VERIFIED FLEET
-                </span>
-                <span className="system-pass">
-                  <CheckCheck size={13} /> EVOLUTION COMPLETE
-                </span>
               </div>
             </div>
           </div>
           <div className="kpi-grid">
             {[
               {
-                value: "9,172",
+                value: formatNumber(kpis.unique_commits_2026),
                 label: "Unique commits",
                 icon: GitCommitHorizontal,
-                detail: "14,408 incl. forks · 98 indexed repos",
-                note: "55 public / 43 private · 44 active",
+                detail: `${formatNumber(kpis.raw_default_branch_commits_2026)} incl. forks · ${kpis.repos_indexed} indexed repos`,
+                note: `55 public / 43 private · ${kpis.repos_active_2026} active`,
               },
               {
-                value: "1,269",
+                value: formatNumber(kpis.merged_prs_2026),
                 label: "Merged pull requests",
                 icon: GitPullRequest,
                 detail: "Across the 2026 shipping window",
-                note: "427 in October · peak velocity",
+                note: `${formatNumber(octVelocity?.merged_prs ?? 0)} in October · peak velocity`,
               },
               {
-                value: "90",
+                value: formatNumber(kpis.releases_2026),
                 label: "Releases shipped",
                 icon: Code2,
-                detail: "89 published · 68 on 0xRayAI/xray",
+                detail: `${kpis.published_releases_2026} published · ${xrayRepo?.releases ?? 68} on 0xRayAI/xray`,
                 note: "From first harness to Suit v5",
               },
               {
-                value: "109,423",
+                value: formatNumber(kpis.x_authored_impressions_2026),
                 label: "Authored X impressions",
                 icon: Radio,
-                detail: "1,630 posts · two public accounts",
+                detail: `${formatNumber(kpis.x_authored_posts_2026)} posts · two public accounts`,
                 note: "@Blaze0x1 + @0xRayAI",
               },
             ].map((k) => (
-              <div className="kpi-card" key={k.label}>
-                <div className="kpi-label">
-                  {k.label}
-                  <k.icon size={17} />
+              <div className="kpi-card xray-plate" key={k.label}>
+                <div className="kpi-top">
+                  <span className="kpi-label mono">{k.label}</span>
+                  <k.icon size={15} />
                 </div>
                 <div className="kpi-number">{k.value}</div>
                 <p>{k.detail}</p>
-                <span className="kpi-note">{k.note}</span>
+                <span className="kpi-note mono">{k.note}</span>
               </div>
             ))}
           </div>
-          <div className="collage-panel">
-            {fleetData.collage?.src && !collageFailed ? (
-              <Dialog>
-                <DialogTrigger asChild>
-                  <button
-                    className="collage-trigger"
-                    aria-label="Expand fleet amalgamation collage"
-                  >
-                    <img
-                      src={fleetData.collage.src}
-                      width={fleetData.collage.width}
-                      height={fleetData.collage.height}
-                      alt={`${fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(", ")} — 2026 fleet amalgamation`}
-                      fetchPriority="high"
-                      onError={() => setCollageFailed(true)}
-                    />
-                    <span>
-                      <Maximize2 size={16} /> Expand collage
-                    </span>
-                  </button>
-                </DialogTrigger>
-                <DialogContent className="lightbox">
-                  <DialogTitle>2026 Fleet Amalgamation</DialogTitle>
-                  <DialogDescription>
-                    {fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")}. Full,
-                    uncropped fleet collage.
-                  </DialogDescription>
-                  <img src={fleetData.collage.src} alt="Full fleet amalgamation collage" />
-                </DialogContent>
-              </Dialog>
-            ) : (
-              <div className="collage-pending">
-                <div className="collage-symbol">
-                  <Layers3 size={27} />
+          <div className="collage-panel xray-console-bezel">
+            <CornerRivets />
+            <div className="collage-well xray-tray">
+              {fleetData.collage?.src && !collageFailed ? (
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <button
+                      className="collage-trigger"
+                      aria-label="Expand fleet amalgamation collage"
+                    >
+                      <img
+                        src={fleetData.collage.src}
+                        width={fleetData.collage.width}
+                        height={fleetData.collage.height}
+                        alt={`${fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(", ")} — 2026 fleet amalgamation`}
+                        fetchPriority="high"
+                        onError={() => setCollageFailed(true)}
+                      />
+                      <span>
+                        <Maximize2 size={16} /> Expand collage
+                      </span>
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent className="lightbox">
+                    <DialogTitle>2026 Fleet Amalgamation</DialogTitle>
+                    <DialogDescription>
+                      {fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")}.
+                      Full, uncropped fleet collage.
+                    </DialogDescription>
+                    <img src={fleetData.collage.src} alt="Full fleet amalgamation collage" />
+                  </DialogContent>
+                </Dialog>
+              ) : (
+                <div className="collage-pending">
+                  <div className="collage-symbol">
+                    <XRayLogo variant="mark" width={40} />
+                  </div>
+                  <div>
+                    <div className="eyebrow">THREE FLEETS. ONE SHARED YEAR.</div>
+                    <h3>The 2026 fleet amalgamation</h3>
+                    <p>Blaze🔥 SC · 0xRayAI · Arch1 — the next chapter, together.</p>
+                  </div>
+                  <a href="#fleet" className="collage-link">
+                    Explore {totalSeatCount} seats <ArrowUpRight size={15} />
+                  </a>
                 </div>
-                <div>
-                  <div className="eyebrow">THREE FLEETS. ONE SHARED YEAR.</div>
-                  <h3>The 2026 fleet amalgamation</h3>
-                  <p>Blaze SC · 0xRayAI · Arch1 — the next chapter, together.</p>
-                </div>
-                <a href="#fleet" className="collage-link">
-                  Explore {Object.values(fleetData.fleets).reduce((s, a) => s + a.length, 0)} seats{" "}
-                  <ArrowUpRight size={15} />
-                </a>
-              </div>
-            )}
+              )}
+            </div>
+            <div className="bifrost-underline collage-bifrost-rail" aria-hidden="true" />
             <div className="collage-caption">
               <span>
                 <ImageIcon size={12} />{" "}
                 {fleetData.collage
-                  ? `${fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")} · natural dimensions preserved`
+                  ? `${fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")} · ${fleetData.collage.width}×${fleetData.collage.height} natural dimensions preserved`
                   : "Original collage awaiting asset drop"}
               </span>
               <span className="mono">
@@ -429,14 +496,14 @@ function Report() {
             title="The landscape changed. So did we."
             text="Four quarters of shifting AI frontiers — and the decisions that kept us moving."
             right={
-              <span className="section-tag">
+              <span className="section-tag mono">
                 <CircleDot size={13} /> Q1 → Q4 / 2026
               </span>
             }
           />
           <div className="quarter-grid">
             {data.landscape_quarters.map((q, i) => (
-              <article key={q.era} className="quarter-card">
+              <article key={q.era} className="quarter-card xray-plate">
                 <div className="quarter-top">
                   <span className="quarter-number">Q{i + 1}</span>
                   <span className="mono">
@@ -447,7 +514,7 @@ function Report() {
                   <div className="small-label">THE LANDSCAPE</div>
                   <p>{q.shift}</p>
                 </div>
-                <div className="quarter-adaptation">
+                <div className="quarter-adaptation xray-tray">
                   <div className="small-label">
                     <ArrowRight size={12} /> OUR RESPONSE
                   </div>
@@ -457,7 +524,7 @@ function Report() {
               </article>
             ))}
           </div>
-          <div className="takeaway">
+          <div className="takeaway xray-plate">
             <div className="takeaway-heading">
               <Sparkles size={18} />
               <h3>What we’re taking into 2027</h3>
@@ -479,17 +546,17 @@ function Report() {
                 },
                 {
                   title: "Two fleets. Clear ownership.",
-                  text: "Product and brand operations for 0xRayAI. A dedicated 15-seat personal fleet for Blaze.",
+                  text: "Product and brand operations for 0xRayAI. A dedicated 15-seat personal fleet for Blaze🔥.",
                 },
               ].map((t, i) => (
-                <div key={t.title}>
-                  <span className="takeaway-index">0{i + 1}</span>
+                <div key={t.title} className="takeaway-item xray-tray">
+                  <span className="takeaway-index mono">0{i + 1}</span>
                   <h4>{t.title}</h4>
                   <p>{t.text}</p>
                 </div>
               ))}
             </div>
-            <div className="version-note">
+            <div className="version-note mono">
               <Terminal size={12} />
               {data.meta.npm_latest_note}
             </div>
@@ -511,23 +578,23 @@ function Report() {
             }
           />
           <div className="velocity-grid">
-            <div className="chart-card">
+            <div className="chart-card xray-plate">
               <div className="chart-title">
                 <div>
                   <span className="small-label">MONTHLY {metric.label.toUpperCase()}</span>
                   <div className="chart-total">
                     {formatNumber(metric.total)}
-                    <span>in 2026</span>
+                    <span className="mono">in 2026</span>
                   </div>
                 </div>
-                <span className="chart-legend">
+                <span className="chart-legend mono">
                   <span /> {metric.label}
                 </span>
               </div>
               <div
-                className="chart-wrap"
+                className="chart-wrap xray-tray"
                 role="img"
-                aria-label={`Monthly ${metric.label}: October ${formatNumber(data.monthly_velocity[9]?.[metric.key as "unique_commits"] ?? 0)}`}
+                aria-label={`Monthly ${metric.label}: October ${formatNumber(octValue)}`}
               >
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
@@ -536,72 +603,83 @@ function Report() {
                   >
                     <defs>
                       <linearGradient id="velocity-fill" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="var(--primary)" stopOpacity={0.28} />
-                        <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
+                        <stop offset="0%" stopColor="#3DE0E8" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#3DE0E8" stopOpacity={0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid stroke="var(--border)" vertical={false} strokeDasharray="3 5" />
+                    <CartesianGrid
+                      stroke="rgba(90, 214, 222, 0.12)"
+                      vertical={false}
+                      strokeDasharray="3 5"
+                    />
                     <XAxis
                       dataKey="label"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+                      tick={{ fill: "#8F96A3", fontSize: 10, fontFamily: "JetBrains Mono" }}
                       interval={0}
                     />
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fill: "var(--muted-foreground)", fontSize: 10 }}
+                      tick={{ fill: "#8F96A3", fontSize: 10, fontFamily: "JetBrains Mono" }}
                       tickFormatter={(v) => (v >= 1000 ? `${v / 1000}k` : `${v}`)}
                     />
                     <Tooltip
                       contentStyle={{
-                        background: "var(--card)",
-                        border: "1px solid var(--border)",
+                        background: "#16171A",
+                        border: "1px solid rgba(90, 214, 222, 0.35)",
                         borderRadius: 6,
                         fontSize: 12,
-                        color: "var(--foreground)",
+                        fontFamily: "JetBrains Mono, monospace",
+                        color: "#EBEBEB",
                       }}
                       formatter={(value: number) => [formatNumber(value), metric.label]}
                     />
                     <Area
                       type="monotone"
                       dataKey={metric.key}
-                      stroke="var(--primary)"
-                      strokeWidth={2}
+                      stroke="#3DE0E8"
+                      strokeWidth={2.5}
                       fill="url(#velocity-fill)"
                       animationDuration={400}
                     />
                     <ReferenceDot
                       x="Oct"
-                      y={data.monthly_velocity[9]?.[metric.key as "unique_commits"] ?? 0}
-                      r={4}
-                      fill="var(--primary)"
-                      stroke="var(--background)"
-                      strokeWidth={2}
+                      y={octValue}
+                      r={5}
+                      fill="#E45809"
+                      stroke="#F5C518"
+                      strokeWidth={2.5}
                     />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
               <div className="chart-milestones">
-                <div>
-                  <span className="mono">MAR</span>
+                <div className="xray-tray">
+                  <span className="mono milestone-month">MAR</span>
                   <span>StringRay peak</span>
-                  <strong>1,339 commits</strong>
+                  <strong className="mono">
+                    {formatNumber(marValue)} {metric.unit}
+                  </strong>
                 </div>
-                <div>
-                  <span className="mono">JUL</span>
+                <div className="xray-tray">
+                  <span className="mono milestone-month">JUL</span>
                   <span>Quiet summer rebuild</span>
-                  <strong>26 commits</strong>
+                  <strong className="mono">
+                    {formatNumber(julValue)} {metric.unit}
+                  </strong>
                 </div>
-                <div>
-                  <span className="mono">OCT</span>
+                <div className="xray-tray milestone-peak">
+                  <span className="mono milestone-month">OCT</span>
                   <span>Autonomous fleet explosion</span>
-                  <strong>1,861 / 427 PRs / 34 releases</strong>
+                  <strong className="mono">
+                    {formatNumber(octValue)} {metric.unit} · peak
+                  </strong>
                 </div>
               </div>
             </div>
-            <div className="repos-card">
+            <div className="repos-card xray-plate">
               <div className="repos-title">
                 <h3>Top public repositories</h3>
                 <span className="small-label">{metric.label.toUpperCase()}</span>
@@ -623,26 +701,30 @@ function Report() {
                     const max = Math.max(...data.top_public_repos.map((a) => a[k]));
                     return (
                       <a
+                        key={r.name}
                         href={r.url}
                         target="_blank"
                         rel="noreferrer"
                         className="repo-row"
-                        key={r.name}
                       >
-                        <div>
-                          <span className="repo-rank mono">0{i + 1}</span>
-                          <span>{r.name}</span>
-                          <strong className="mono">{formatNumber(r[k])}</strong>
-                          <ArrowUpRight size={12} />
+                        <div className="repo-row-top">
+                          <span>
+                            <span className="repo-rank mono">0{i + 1}</span>
+                            {r.name}
+                          </span>
+                          <span className="mono">{formatNumber(r[k])}</span>
                         </div>
                         <div className="bar-track">
-                          <span style={{ width: `${max ? (r[k] / max) * 100 : 0}%` }} />
+                          <div
+                            className="bar-fill"
+                            style={{ width: `${max > 0 ? Math.max((r[k] / max) * 100, 2) : 0}%` }}
+                          />
                         </div>
                       </a>
                     );
                   })}
               </div>
-              <div className="public-note">
+              <div className="public-note mono">
                 <ShieldCheck size={13} /> Only public repository names are shown.
               </div>
             </div>
@@ -653,15 +735,15 @@ function Report() {
             number="03"
             label="FAILURES → TRIUMPHS → PINNACLES"
             title="Progress wasn’t a straight line."
-            text="18 pivotal moments. The failures that made the guardrails. The breakthroughs that followed."
+            text={`${totalArcCount} pivotal moments. The failures that made the guardrails. The breakthroughs that followed.`}
           />
-          <div className="arc-controls">
+          <div className="arc-controls xray-tray">
             <Pills
               label="Arc filters"
               items={[
-                { key: "all", label: "All (18)" },
-                { key: "pinnacle", label: "Pinnacles (8)" },
-                { key: "failure", label: "Failures & Pivots (10)" },
+                { key: "all", label: `All (${totalArcCount})` },
+                { key: "pinnacle", label: `Pinnacles (${pinnacleCount})` },
+                { key: "failure", label: `Failures & Pivots (${failureCount})` },
               ]}
               value={arc}
               change={(v) => update("arc", v)}
@@ -682,33 +764,34 @@ function Report() {
             </label>
           </div>
           <div className="arc-table">
-            <div className="arc-table-header">
+            <div className="arc-table-header mono">
               <span>DATE / CT</span>
               <span>TURNING POINT</span>
               <span>GUARDRAIL / OUTCOME</span>
               <span>RECEIPT</span>
             </div>
             {nodes.map((n) => (
-              <article key={`${n.date}${n.title}`} className="arc-row">
-                <div className="arc-date">
+              <article key={`${n.date}${n.title}`} className={`arc-row xray-plate kind-${n.kind}`}>
+                <div className="arc-date mono">
                   <span className={`timeline-dot ${n.kind}`} />
                   {shortDate(n.date)}
                   <span className="date-year">2026</span>
                 </div>
                 <div className="arc-event">
                   <span
-                    className={`event-badge ${n.kind} ${n.tag.includes("Pivot") || n.tag.includes("Dead-End") ? "pivot" : ""}`}
+                    className={`event-badge mono ${n.kind} ${n.tag.includes("Pivot") || n.tag.includes("Dead-End") ? "pivot" : ""}`}
                   >
-                    {n.kind === "pinnacle" ? <Trophy size={10} /> : <CircleDot size={10} />} {n.tag}
+                    {n.kind === "pinnacle" ? <Trophy size={10} /> : <CircleDot size={10} />}{" "}
+                    {n.kind === "failure" ? `LESSON / ${n.tag.toUpperCase()}` : n.tag.toUpperCase()}
                   </span>
                   <h3>{n.title}</h3>
                 </div>
-                <p>{n.detail}</p>
+                <p className="arc-detail xray-tray">{n.detail}</p>
                 <Receipt href={n.receipt_url}>{n.receipt_label}</Receipt>
               </article>
             ))}
             {nodes.length === 0 && (
-              <div className="empty-state">
+              <div className="empty-state xray-plate">
                 <Search size={22} />
                 <h3>No matching moments</h3>
                 <p>Try “NEAR”, “Bifrost”, or clear your filters.</p>
@@ -728,7 +811,7 @@ function Report() {
             )}
           </div>
           <div className="table-foot mono">
-            SHOWING {nodes.length} OF 18 VERIFIED MOMENTS
+            SHOWING {nodes.length} OF {totalArcCount} VERIFIED MOMENTS
             <span>FAILURE IS DATA. GUARDRAILS ARE PROGRESS.</span>
           </div>
         </section>
@@ -739,26 +822,26 @@ function Report() {
             title="Eight pinnacles. One extraordinary year."
             text="The moments that moved the system forward — distilled from the 41-milestone ledger."
             right={
-              <span className="section-tag gold">
-                <Trophy size={14} /> 8 PINNACLES / 33 TRIUMPHS
+              <span className="section-tag gold mono">
+                <Trophy size={14} /> {pinnacleCount} PINNACLES / 33 TRIUMPHS
               </span>
             }
           />
           <div className="pinnacle-grid">
-            {data.arc_nodes
-              .filter((n) => n.kind === "pinnacle")
-              .map((n, i) => (
-                <article className="pinnacle-card" key={n.title}>
-                  <div className="pinnacle-top">
-                    <span>P{i + 1}</span>
-                    <span className="mono">{shortDate(n.date).toUpperCase()} / 2026</span>
-                    <Trophy size={16} />
-                  </div>
-                  <h3>{n.title}</h3>
-                  <p>{n.detail}</p>
-                  <Receipt href={n.receipt_url}>View the receipt</Receipt>
-                </article>
-              ))}
+            {pinnacleNodes.map((n, i) => (
+              <article className="pinnacle-card xray-plate" key={n.title}>
+                <div className="pinnacle-top">
+                  <span className="pinnacle-serial">P{i + 1}</span>
+                  <span className="mono pinnacle-date">
+                    {shortDate(n.date).toUpperCase()} / 2026
+                  </span>
+                  <Trophy size={16} />
+                </div>
+                <h3>{n.title}</h3>
+                <p>{n.detail}</p>
+                <Receipt href={n.receipt_url}>View the receipt</Receipt>
+              </article>
+            ))}
           </div>
         </section>
         <section id="x-footprint" className="report-section">
@@ -770,13 +853,13 @@ function Report() {
           />
           <div className="x-stat-grid">
             {[
-              ["109,423", "Authored impressions"],
-              ["1,630", "Authored posts"],
+              [formatNumber(kpis.x_authored_impressions_2026), "Authored impressions"],
+              [formatNumber(kpis.x_authored_posts_2026), "Authored posts"],
               ["1,266", "Authored likes"],
               ["81%", "@0xRayAI output after Sep 13"],
             ].map(([v, l]) => (
-              <div key={l}>
-                <span className="mono">{v}</span>
+              <div key={l} className="xray-plate">
+                <span className="x-stat-value">{v}</span>
                 <p>{l}</p>
               </div>
             ))}
@@ -798,9 +881,23 @@ function Report() {
             {data.x_highlights
               .filter((p) => account === "all" || p.account === account)
               .map((p) => (
-                <a className="x-post" href={p.url} target="_blank" rel="noreferrer" key={p.url}>
+                <a
+                  className="x-post xray-plate"
+                  href={p.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  key={p.url}
+                >
                   <div className="x-post-top">
-                    <span className="account-avatar">{p.account === "@Blaze0x1" ? "B" : "0x"}</span>
+                    <span
+                      className={
+                        p.account === "@Blaze0x1"
+                          ? "account-avatar is-blaze"
+                          : "account-avatar is-xray mono"
+                      }
+                    >
+                      {p.account === "@Blaze0x1" ? "🔥" : "0x"}
+                    </span>
                     <strong>{p.account}</strong>
                     <span className="mono">{shortDate(p.date)}</span>
                     <ArrowUpRight size={14} />
@@ -810,23 +907,23 @@ function Report() {
                     <Radio size={13} />
                     <strong className="mono">{formatNumber(p.impressions)}</strong>
                     <span>impressions</span>
-                    <span className="post-link">
+                    <span className="post-link mono">
                       View on X <ArrowUpRight size={12} />
                     </span>
                   </div>
                 </a>
               ))}
           </div>
-          <div className="ecosystem">
+          <div className="ecosystem xray-tray">
             <span className="small-label">ECOSYSTEM CONVERSATIONS</span>
             <a href="https://x.com/grok" target="_blank" rel="noreferrer">
-              @grok <span>236 replies</span>
+              @grok <span className="mono">236 replies</span>
             </a>
             <a href="https://x.com/aixbt_agent" target="_blank" rel="noreferrer">
-              @aixbt_agent <span>23 mentions</span>
+              @aixbt_agent <span className="mono">23 mentions</span>
             </a>
             <a href="https://x.com/boardyai" target="_blank" rel="noreferrer">
-              @boardyai <span>8-post Q&A</span>
+              @boardyai <span className="mono">8-post Q&A</span>
             </a>
             <a href="https://x.com/brunovolpato" target="_blank" rel="noreferrer">
               @brunovolpato <ArrowUpRight size={12} />
@@ -840,7 +937,7 @@ function Report() {
             title="One year. A whole fleet of stories."
             text="The specialists, builders, and scouts — and the lessons each seat carries into 2027."
             right={
-              <span className="section-tag">
+              <span className="section-tag mono">
                 <Users size={14} /> MULTI-FLEET AMALGAMATION
               </span>
             }
@@ -860,12 +957,12 @@ function Report() {
                 <span
                   className={
                     f.id !== "all" && fleetData.missing_fleets.includes(f.id)
-                      ? "incoming"
-                      : "fleet-count"
+                      ? "incoming mono"
+                      : "fleet-count mono"
                   }
                 >
                   {f.id === "all"
-                    ? Object.values(fleetData.fleets).reduce((s, a) => s + a.length, 0)
+                    ? totalSeatCount
                     : fleetData.missing_fleets.includes(f.id)
                       ? "Incoming"
                       : (fleetData.fleets[f.id]?.length ?? 0)}
@@ -879,13 +976,13 @@ function Report() {
               items={[
                 { key: "all", label: "All groups" },
                 { key: "core", label: "Core & Eng" },
-                { key: "dist", label: "Dist & Research" },
+                { key: "dist", label: "Outreach & Research" },
                 { key: "trade", label: "Personal & Trade" },
               ]}
               value={group}
               change={(v) => update("group", v)}
             />
-            <span className="mono">{seats.length} SEATS</span>
+            <span className="mono seat-counter">{seats.length} SEATS</span>
           </div>
           <div className="seat-grid">
             {seats.map((s) => (
@@ -893,8 +990,8 @@ function Report() {
             ))}
           </div>
           {seats.length === 0 && (
-            <div className="empty-state fleet-empty">
-              <Layers3 size={32} />
+            <div className="empty-state fleet-empty xray-plate">
+              <XRayLogo variant="mark" width={40} />
               <div className="eyebrow">
                 {fleetData.missing_fleets.includes(fleet)
                   ? "FLEET DROP INCOMING"
@@ -922,51 +1019,54 @@ function Report() {
             text="Fleet celebration art and video recaps — all in one place."
           />
           <div className="media-grid">
-            {fleetData.doodle_images.map((m, i) => (
-              <figure key={m.path}>
-                <img
-                  src={m.path}
-                  alt={m.alt ?? `Fleet recap illustration ${i + 1}`}
-                  loading="lazy"
-                />
-                <figcaption>{m.caption ?? "Fleet recap artwork"}</figcaption>
-              </figure>
-            ))}
-            {fleetData.video_clips.map((m) => (
-              <figure key={m.path}>
-                <video
-                  src={m.path}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  {...(m.poster ? { poster: m.poster } : {})}
-                />
-                <figcaption>{m.caption ?? "2026 fleet video recap"}</figcaption>
-              </figure>
-            ))}
-            {!fleetData.doodle_images.length && !fleetData.video_clips.length && (
-              <>
-                <div className="media-pending">
-                  <ImageIcon size={25} />
-                  <div>
-                    <h3>Doodle’s celebration gallery</h3>
-                    <p>Recap artwork will appear with the media drop.</p>
-                  </div>
-                  <span className="incoming">Incoming</span>
+            {fleetData.doodle_images.length > 0 ? (
+              fleetData.doodle_images.map((m, i) => (
+                <figure key={m.path} className="xray-plate">
+                  <img
+                    src={m.path}
+                    alt={m.alt ?? `Fleet recap illustration ${i + 1}`}
+                    loading="lazy"
+                  />
+                  <figcaption>{m.caption ?? "Fleet recap artwork"}</figcaption>
+                </figure>
+              ))
+            ) : (
+              <div className="media-pending xray-plate">
+                <ImageIcon size={25} />
+                <div>
+                  <h3>Doodle’s celebration gallery</h3>
+                  <p>Recap artwork will appear with the media drop.</p>
                 </div>
-                <div className="media-pending">
-                  <Play size={25} />
-                  <div>
-                    <h3>The 2026 fleet film</h3>
-                    <p>A place for the year’s H.264 / AAC video recaps.</p>
-                  </div>
-                  <span className="incoming">Incoming</span>
+                <span className="incoming mono">Incoming</span>
+              </div>
+            )}
+            {fleetData.video_clips.length > 0 ? (
+              fleetData.video_clips.map((m) => (
+                <figure key={m.path} className="xray-plate">
+                  <video
+                    src={m.path}
+                    controls
+                    playsInline
+                    preload="metadata"
+                    {...(m.poster ? { poster: m.poster } : {})}
+                  />
+                  <figcaption>{m.caption ?? "2026 fleet video recap"}</figcaption>
+                </figure>
+              ))
+            ) : (
+              <div className="media-pending xray-plate">
+                <Play size={25} />
+                <div>
+                  <h3>The 2026 fleet film</h3>
+                  <p>A place for the year’s H.264 / AAC video recaps.</p>
                 </div>
-              </>
+                <span className="incoming mono">Incoming</span>
+              </div>
             )}
           </div>
         </section>
         <div className="closing-statement">
+          <div className="bifrost-underline closing-bifrost-rail" aria-hidden="true" />
           <span className="eyebrow">THE NEXT CHAPTER STARTS HERE.</span>
           <h2>
             Less noise. More receipts.
@@ -986,27 +1086,26 @@ function Report() {
       <footer className="footer container">
         <div className="footer-top">
           <a className="brand" href="#overview">
-            <span className="brand-mark">
-              <Layers3 size={19} />
-            </span>
-            BLAZE
+            <XRayLogo width={84} className="brand-wordmark" />
+            <span className="brand-divider" />
+            <span className="brand-blaze">BLAZE🔥</span>
           </a>
           <p>2026 Year in Review & Fleet Amalgamation</p>
           <Receipt href="https://github.com/0xRayAI/xray">
             <Github size={14} /> Public receipts
           </Receipt>
         </div>
-        <div className="verification-bar">
-          <ShieldCheck size={15} />
-          <span className="verification-label">MANIFEST RECEIPTS</span>
-          <span>
+        <div className="verification-bar xray-tray">
+          <ShieldCheck size={16} className="verification-shield" />
+          <span className="verification-label mono">MANIFEST RECEIPTS</span>
+          <span className="mono">
             bundle_root <code>{fleetData.bundle_root ?? "awaiting manifest"}</code>
           </span>
-          <span>
+          <span className="mono">
             builderCodeHash <code>{fleetData.builderCodeHash ?? "awaiting manifest"}</code>
           </span>
         </div>
-        <div className="footer-bottom">
+        <div className="footer-bottom mono">
           <span>Jan 1 – Dec 30, 2026 · America/Chicago</span>
           <span>Source: supplied public-safe report packet · Dec 30, 2026</span>
           <a href="#overview">Back to top ↑</a>
@@ -1024,7 +1123,8 @@ function Report() {
 function SeatCard({ seat: s }: { seat: Seat }) {
   const [imageFailed, setImageFailed] = useState(false);
   return (
-    <article className="seat-card">
+    <article className="seat-card xray-plate">
+      <CornerRivets />
       <div className={`seat-portrait group-${s.group}`}>
         {s.portrait && !imageFailed ? (
           <img
@@ -1036,7 +1136,7 @@ function SeatCard({ seat: s }: { seat: Seat }) {
         ) : (
           <div className="seat-monogram">
             <span>{s.name === "NEAR Scout" ? "N" : s.name.slice(0, 2).toUpperCase()}</span>
-            <span className="portrait-note">PORTRAIT PENDING</span>
+            <span className="portrait-note mono">PORTRAIT PENDING</span>
           </div>
         )}
         <span className="seat-id mono">{s.id}</span>
@@ -1052,10 +1152,10 @@ function SeatCard({ seat: s }: { seat: Seat }) {
       </div>
       <div className="seat-copy">
         <h3>{s.name}</h3>
-        <span className="seat-role">{s.role}</span>
+        <span className="seat-role mono">{s.role}</span>
         <div className="small-label">2026 HIGHLIGHT</div>
         <p>{s.highlight}</p>
-        <div className="seat-lesson">
+        <div className="seat-lesson xray-tray">
           <span className="small-label">THE HARD LESSON</span>
           <p>“{s.lesson}”</p>
         </div>
