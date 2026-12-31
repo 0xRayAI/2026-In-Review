@@ -185,7 +185,7 @@ input:focus-visible {
 .desktop-nav a.active:after {
   content: "";
   height: 2px;
-  background: var(--primary);
+  background: #5ad6de;
   width: 100%;
   position: absolute;
   bottom: 0;
@@ -2275,7 +2275,7 @@ h4,
 
 .desktop-nav a.active {
   color: var(--foreground);
-  border-bottom-color: var(--primary);
+  border-bottom-color: #5ad6de;
 }
 
 .year-tag {

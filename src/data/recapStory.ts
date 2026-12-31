@@ -129,7 +129,7 @@ export const recapBeats: RecapBeat[] = [
     alt: "Critic, Forge, Herald and Nibbler crossing a bridge of light, from the recap video",
     secondImage: {
       src: "/assets/recap/bity.webp",
-      alt: "Bity behind a brass ship's wheel under gold fireworks, from the recap video",
+      alt: "Bity beside a black SUV on a wet road at night, with fireworks in the distance, from the recap video",
     },
     source: "triumphs-and-pinnacles.md (2026-12-27) · members/bity.md",
   },

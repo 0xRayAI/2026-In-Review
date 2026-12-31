@@ -41,6 +41,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { XRayLogo } from "@/components/XRayLogo";
+import { publicAsset } from "@/lib/publicAsset";
 import { eoy2026 as data } from "@/data/eoy2026";
 import { OrgRollup } from "@/components/ReviewSections";
 import { RecapHero, RecapStory, RecapToast } from "@/components/RecapStory";
@@ -76,9 +77,9 @@ export const Route = createFileRoute("/")({
           "The year Blaze's AI bots learned to prove their work, together. Suits, Chronos, eXo and Bifrost, and the 0xRay 2026 recap video.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "/assets/fleet-collage-2026.jpg" },
+      { property: "og:image", content: publicAsset("/assets/fleet-collage-2026.jpg") },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "/assets/fleet-collage-2026.jpg" },
+      { name: "twitter:image", content: publicAsset("/assets/fleet-collage-2026.jpg") },
     ],
   }),
   component: Report,
@@ -310,7 +311,7 @@ function Report() {
                       aria-label="Expand fleet amalgamation collage"
                     >
                       <img
-                        src={fleetData.collage.src}
+                        src={publicAsset(fleetData.collage.src)}
                         width={fleetData.collage.width}
                         height={fleetData.collage.height}
                         alt={`${fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(", ")} — 2026 fleet amalgamation`}
@@ -328,7 +329,10 @@ function Report() {
                       {fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(" · ")}.
                       Full, uncropped fleet collage.
                     </DialogDescription>
-                    <img src={fleetData.collage.src} alt="Full fleet amalgamation collage" />
+                    <img
+                      src={publicAsset(fleetData.collage.src)}
+                      alt="Full fleet amalgamation collage"
+                    />
                   </DialogContent>
                 </Dialog>
               ) : (
@@ -946,7 +950,7 @@ function SeatCard({ seat: s }: { seat: Seat }) {
       <div className={`seat-portrait group-${s.group}`}>
         {s.portrait && !imageFailed ? (
           <img
-            src={s.portrait}
+            src={publicAsset(s.portrait)}
             alt={`${s.name} celebration portrait`}
             loading="lazy"
             onError={() => setImageFailed(true)}
@@ -977,8 +981,8 @@ function SeatCard({ seat: s }: { seat: Seat }) {
           <span className="small-label">THE HARD LESSON</span>
           <p>“{s.lesson}”</p>
         </div>
-        {s.report && <Receipt href={s.report}>Read member report</Receipt>}
-        {s.receipt && <Receipt href={s.receipt}>Public receipt</Receipt>}
+        {s.report && <Receipt href={publicAsset(s.report)}>Read member report</Receipt>}
+        {s.receipt && <Receipt href={publicAsset(s.receipt)}>Public receipt</Receipt>}
       </div>
     </article>
   );

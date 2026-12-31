@@ -93,7 +93,7 @@ describe("Chronos deep dive", () => {
       ),
     ).toBeTruthy();
     expect(screen.getByText("v5.1").tagName).toBe("STRONG");
-    expect(document.getElementById("chronos")).toBeTruthy();
+    expect(document.getElementById("chronos-deep-dive")).toBeTruthy();
     for (const milestone of chronos.milestones) {
       const links = screen
         .getAllByRole("link")

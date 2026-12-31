@@ -43,7 +43,7 @@ export function ChronosDeepDive() {
   const monthly = chronosMonthly();
   const readme = chronosData.readme;
   return (
-    <section id="chronos" className="report-section chronos-section">
+    <section id="chronos-deep-dive" className="report-section chronos-section">
       <div className="section-heading">
         <div>
           <div className="eyebrow">

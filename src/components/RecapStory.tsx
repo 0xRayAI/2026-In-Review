@@ -1,18 +1,23 @@
 import { Fragment } from "react";
+import { publicAsset } from "@/lib/publicAsset";
 import chronosData from "@/data/chronos.json";
 import { recapBeats, recapOpen, recapToast, type RecapBeat } from "@/data/recapStory";
 import { ChronosDeepDive } from "@/components/ReviewSections";
 import { formatNumber } from "@/lib/report";
 
-export const RECAP_VIDEO = "/assets/recap/0xray-2026-recap.mp4";
-export const RECAP_POSTER = "/assets/recap/recap-poster.jpg";
+export const RECAP_VIDEO = publicAsset("/assets/recap/0xray-2026-recap.mp4");
+export const RECAP_POSTER = publicAsset("/assets/recap/recap-poster.jpg");
 
 function BeatArt({ beat }: { beat: RecapBeat }) {
   return (
     <figure className={beat.secondImage ? "beat-art beat-art-pair" : "beat-art"}>
       <img
-        src={beat.image}
-        srcSet={beat.imageSmall ? beat.imageSmall + " 960w, " + beat.image + " 1920w" : undefined}
+        src={publicAsset(beat.image)}
+        srcSet={
+          beat.imageSmall
+            ? publicAsset(beat.imageSmall) + " 960w, " + publicAsset(beat.image) + " 1920w"
+            : undefined
+        }
         sizes={beat.imageSmall ? "(max-width: 900px) 100vw, 58vw" : undefined}
         width={1920}
         height={1080}
@@ -22,7 +27,7 @@ function BeatArt({ beat }: { beat: RecapBeat }) {
       />
       {beat.secondImage && (
         <img
-          src={beat.secondImage.src}
+          src={publicAsset(beat.secondImage.src)}
           width={1920}
           height={1080}
           alt={beat.secondImage.alt}
@@ -167,7 +172,7 @@ export function RecapToast() {
     <section id="toast" className="recap-toast" aria-labelledby="toast-title">
       <img
         className="recap-toast-bg"
-        src={recapToast.image}
+        src={publicAsset(recapToast.image)}
         width={1920}
         height={1080}
         alt=""

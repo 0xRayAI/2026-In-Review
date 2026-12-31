@@ -1,4 +1,4 @@
-import type { SVGProps } from "react";
+import { useId, type SVGProps } from "react";
 
 type XRayLogoProps = Omit<SVGProps<SVGSVGElement>, "width" | "height"> & {
   variant?: "wordmark" | "mark";
@@ -14,6 +14,10 @@ export function XRayLogo({
   className,
   ...rest
 }: XRayLogoProps) {
+  const instanceId = useId().replace(/:/g, "");
+  const frameId = "xray-mark-frame-" + instanceId;
+  const maskId = "xray-stencil-bridges-" + instanceId;
+
   if (variant === "mark") {
     return (
       <svg
@@ -27,7 +31,7 @@ export function XRayLogo({
         {...rest}
       >
         <defs>
-          <linearGradient id="xray-mark-frame" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id={frameId} x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#32363E" />
             <stop offset="100%" stopColor="#121418" />
           </linearGradient>
@@ -39,7 +43,7 @@ export function XRayLogo({
           height="60"
           rx="10"
           fill="#08090B"
-          stroke="url(#xray-mark-frame)"
+          stroke={"url(#" + frameId + ")"}
           strokeWidth="2.5"
         />
         <rect
@@ -94,7 +98,7 @@ export function XRayLogo({
       {...rest}
     >
       <defs>
-        <mask id="xray-stencil-bridges">
+        <mask id={maskId}>
           <rect x="0" y="0" width="254" height="100" fill="#FFFFFF" />
           {/* Stencil bridge cuts on 0 */}
           <rect x="26" y="14" width="5" height="16" fill="#000000" />
@@ -107,7 +111,7 @@ export function XRayLogo({
           <rect x="220" y="66" width="4" height="12" fill="#000000" />
         </mask>
       </defs>
-      <g mask="url(#xray-stencil-bridges)">
+      <g mask={"url(#" + maskId + ")"}>
         {/* Digit 0 */}
         <path
           d="M16 18h25c8 0 13 5 13 13v38c0 8-5 13-13 13H16c-8 0-13-5-13-13V31c0-8 5-13 13-13zm3 12v40h19V30H19z"

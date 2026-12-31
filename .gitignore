@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 .output
+.static-build
+dist-static
 .vinxi
 .tanstack/**
 .nitro
