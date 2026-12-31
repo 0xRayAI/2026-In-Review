@@ -43,24 +43,17 @@ import {
 } from "@/components/ui/dialog";
 import { eoy2026 as data } from "@/data/eoy2026";
 import rawManifest from "../../public/amalgamation-manifest.json";
-import { adaptManifest, type Manifest, type Seat } from "@/lib/adaptManifest";
-import { filterArc, formatNumber, shortDate } from "@/lib/report";
+import { adaptManifest, type Seat } from "@/lib/adaptManifest";
+import {
+  filterArc,
+  formatNumber,
+  normalizeSearchParams,
+  shortDate,
+  type SearchState,
+} from "@/lib/report";
 
-type SearchState = {
-  metric?: string;
-  arc?: string;
-  q?: string;
-  account?: string;
-  fleet?: string;
-  group?: string;
-};
 export const Route = createFileRoute("/")({
-  validateSearch: (s: Record<string, unknown>): SearchState =>
-    Object.fromEntries(
-      ["metric", "arc", "q", "account", "fleet", "group"].flatMap((k) =>
-        typeof s[k] === "string" && s[k] ? [[k, s[k]]] : [],
-      ),
-    ),
+  validateSearch: (s: Record<string, unknown>): SearchState => normalizeSearchParams(s),
   head: () => ({
     meta: [
       { title: "Blaze — 2026 Year in Review & Fleet Amalgamation" },
@@ -82,7 +75,7 @@ export const Route = createFileRoute("/")({
   component: Report,
 });
 
-const fleetData = adaptManifest(rawManifest as Manifest);
+const fleetData = adaptManifest(rawManifest);
 const nav = [
   ["overview", "Overview"],
   ["landscape", "AI Landscape"],
@@ -170,6 +163,7 @@ function Report() {
   const [ready, setReady] = useState(false);
   const [activeSection, setActiveSection] = useState("overview");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [collageFailed, setCollageFailed] = useState(false);
   useEffect(() => {
     setReady(true);
     const observer = new IntersectionObserver(
@@ -367,7 +361,7 @@ function Report() {
             ))}
           </div>
           <div className="collage-panel">
-            {fleetData.collage?.src ? (
+            {fleetData.collage?.src && !collageFailed ? (
               <Dialog>
                 <DialogTrigger asChild>
                   <button
@@ -380,6 +374,7 @@ function Report() {
                       height={fleetData.collage.height}
                       alt={`${fleetData.fleets_present.map((id) => fleetNames[id] ?? id).join(", ")} — 2026 fleet amalgamation`}
                       fetchPriority="high"
+                      onError={() => setCollageFailed(true)}
                     />
                     <span>
                       <Maximize2 size={16} /> Expand collage
