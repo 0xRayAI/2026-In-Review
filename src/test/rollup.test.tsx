@@ -3,7 +3,14 @@ import { describe, expect, it } from "vitest";
 import { ChronosDeepDive, OrgRollup } from "@/components/ReviewSections";
 import rollup from "@/data/repos-rollup.json";
 import chronos from "@/data/chronos.json";
-import { monthlySeries, orgListExcluded, publicRepos, rollupTotals } from "@/lib/rollup";
+import {
+  monthlySeries,
+  orgListExcluded,
+  orgListOwners,
+  orgListTotals,
+  publicRepos,
+  rollupTotals,
+} from "@/lib/rollup";
 
 describe("All-repos rollup", () => {
   it("reads hero totals from the rollup JSON", () => {
@@ -38,6 +45,25 @@ describe("All-repos rollup", () => {
     );
   });
 
+  it("derives By Org counts from the same filtered repository list", () => {
+    for (const org of orgListOwners) {
+      if (org.owner === "outside") continue;
+      const listed = rollup.public_repos.filter(
+        (r) => r.owner === org.owner && !orgListExcluded.has(r.full_name),
+      );
+      expect(org.public_repos).toBe(listed.length);
+    }
+    expect(orgListTotals.public_repos).toBe(
+      rollup.public_repos.filter((r) => !orgListExcluded.has(r.full_name)).length,
+    );
+    const owner = orgListOwners.find((o) => o.owner === "htafolla")!;
+    expect(owner.public_repos).toBe(17);
+    render(<OrgRollup />);
+    const card = screen.getByRole("heading", { name: "htafolla" }).closest("article")!;
+    expect(card.querySelectorAll(".org-repo-list a")).toHaveLength(owner.public_repos);
+    expect(card.textContent).toContain("17 / 40");
+  });
+
   it("keeps fixture private names out of the public repo list", () => {
     const fixturePrivate = ["example/forbiddenterm-private", "example/another-private"];
     const names = publicRepos.map((r) => r.full_name.toLowerCase());
@@ -58,7 +84,15 @@ describe("Chronos deep dive", () => {
     expect(
       screen.getByRole("heading", { name: "Chronos · Temporal Resonance Engine" }),
     ).toBeTruthy();
-    expect(screen.getByText(chronos.readme.tagline_verbatim)).toBeTruthy();
+    expect(
+      screen.getByText((_, el) =>
+        Boolean(
+          el?.classList.contains("chronos-tagline") &&
+          el.textContent === chronos.readme.tagline_verbatim.replaceAll("**", ""),
+        ),
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("v5.1").tagName).toBe("STRONG");
     expect(document.getElementById("chronos")).toBeTruthy();
     for (const milestone of chronos.milestones) {
       const links = screen

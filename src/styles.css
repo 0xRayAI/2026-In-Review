@@ -3417,3 +3417,37 @@ figcaption {
     font-size: 44px;
   }
 }
+
+/* Closing panel: brand palette */
+.closing-statement {
+  background: radial-gradient(circle at 50% 0%, rgba(90, 214, 222, 0.14), transparent 60%), #080c14;
+  border: 1px solid rgba(90, 214, 222, 0.25);
+  border-top: 3px solid #5ad6de;
+  color: #eceeec;
+}
+.closing-statement .eyebrow {
+  color: #5ad6de;
+}
+.closing-statement h2 {
+  color: #eceeec;
+}
+.closing-statement h2 span {
+  color: #5ad6de;
+}
+.closing-statement .primary-button {
+  background: #5ad6de;
+  color: #04060c;
+  border: 1px solid #5ad6de;
+  box-shadow: 0 6px 18px rgba(90, 214, 222, 0.18);
+}
+.closing-statement .primary-button:hover,
+.closing-statement .primary-button:focus-visible {
+  background: #78e1ff;
+  border-color: #78e1ff;
+  color: #04060c;
+  box-shadow: 0 8px 24px rgba(90, 214, 222, 0.28);
+}
+
+#orgs + .closing-statement {
+  margin-top: 56px;
+}

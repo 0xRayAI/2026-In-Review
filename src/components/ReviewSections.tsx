@@ -11,13 +11,13 @@ import { ArrowUpRight, Github } from "lucide-react";
 import {
   chronosData,
   chronosMonthly,
+  orgListOwners,
   orgListRepos,
+  orgListTotals,
   publicReposForOwner,
   publicReposOutsideOwners,
   repoUrl,
   rollupNote,
-  rollupOwners,
-  rollupTotals,
 } from "@/lib/rollup";
 import { formatNumber, shortDate } from "@/lib/report";
 
@@ -50,7 +50,17 @@ export function ChronosDeepDive() {
             <span>FEATURED</span> / DEEP DIVE
           </div>
           <h2>Chronos · Temporal Resonance Engine</h2>
-          <p className="chronos-tagline">{readme.tagline_verbatim}</p>
+          <p className="chronos-tagline">
+            {readme.tagline_verbatim
+              .split(/(\*\*[^*]+\*\*)/g)
+              .map((part, i) =>
+                part.startsWith("**") && part.endsWith("**") ? (
+                  <strong key={i}>{part.slice(2, -2)}</strong>
+                ) : (
+                  part
+                ),
+              )}
+          </p>
         </div>
         <span className="section-tag mono">{chronosData.repository}</span>
       </div>
@@ -219,16 +229,16 @@ export function OrgRollup() {
           </div>
           <h2>All the work, by org.</h2>
           <p>
-            {formatNumber(rollupTotals.repos)} repositories ·{" "}
-            {formatNumber(rollupTotals.public_repos)} public ·{" "}
-            {formatNumber(rollupTotals.private_repos)} private ·{" "}
-            {formatNumber(rollupTotals.active_repos)} active ·{" "}
-            {formatNumber(rollupTotals.new_in_2026)} new in 2026.
+            {formatNumber(orgListTotals.repos)} repositories ·{" "}
+            {formatNumber(orgListTotals.public_repos)} public ·{" "}
+            {formatNumber(orgListTotals.private_repos)} private ·{" "}
+            {formatNumber(orgListTotals.active_repos)} active ·{" "}
+            {formatNumber(orgListTotals.new_in_2026)} new in 2026.
           </p>
         </div>
       </div>
       <div className="org-grid">
-        {rollupOwners.map((org) => (
+        {orgListOwners.map((org) => (
           <article className="org-card xray-plate" key={org.owner}>
             <CornerRivets />
             <h3>{org.owner}</h3>

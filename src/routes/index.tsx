@@ -18,7 +18,6 @@ import {
   Users,
   Layers3,
   Image as ImageIcon,
-  Play,
   Maximize2,
   Github,
   X,
@@ -885,62 +884,7 @@ function Report() {
           )}
         </section>
         <OrgRollup />
-        <section id="media" className="report-section media-section">
-          <SectionTitle
-            number="07"
-            label="THE RECAP"
-            title="The year, brought to life."
-            text="Fleet celebration art and video recaps — all in one place."
-          />
-          <div className="media-grid">
-            {fleetData.doodle_images.length > 0 ? (
-              fleetData.doodle_images.map((m, i) => (
-                <figure key={m.path} className="xray-plate">
-                  <img
-                    src={m.path}
-                    alt={m.alt ?? `Fleet recap illustration ${i + 1}`}
-                    loading="lazy"
-                  />
-                  <figcaption>{m.caption ?? "Fleet recap artwork"}</figcaption>
-                </figure>
-              ))
-            ) : (
-              <div className="media-pending xray-plate">
-                <ImageIcon size={25} />
-                <div>
-                  <h3>Doodle’s celebration gallery</h3>
-                  <p>Recap artwork will appear with the media drop.</p>
-                </div>
-                <span className="incoming mono">Incoming</span>
-              </div>
-            )}
-            {fleetData.video_clips.length > 0 ? (
-              fleetData.video_clips.map((m) => (
-                <figure key={m.path} className="xray-plate">
-                  <video
-                    src={m.path}
-                    controls
-                    playsInline
-                    preload="metadata"
-                    {...(m.poster ? { poster: m.poster } : {})}
-                  />
-                  <figcaption>{m.caption ?? "2026 fleet video recap"}</figcaption>
-                </figure>
-              ))
-            ) : (
-              <div className="media-pending xray-plate">
-                <Play size={25} />
-                <div>
-                  <h3>The 2026 fleet film</h3>
-                  <p>A place for the year’s H.264 / AAC video recaps.</p>
-                </div>
-                <span className="incoming mono">Incoming</span>
-              </div>
-            )}
-          </div>
-        </section>
         <div className="closing-statement">
-          <div className="bifrost-underline closing-bifrost-rail" aria-hidden="true" />
           <span className="eyebrow">THE NEXT CHAPTER STARTS HERE.</span>
           <h2>
             Less noise. More receipts.

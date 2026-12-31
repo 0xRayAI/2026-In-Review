@@ -130,6 +130,36 @@ export function orgListRepos(repos: PublicRepo[]): PublicRepo[] {
   return repos.filter(listedByOrg);
 }
 
+/** Owner aggregates without the repositories hidden from the By Org list.
+ * Public counts come from the retained repositories; private work remains an aggregate. */
+function withoutHiddenRepos(base: RollupTotals, excluded: PublicRepo[]): RollupTotals {
+  const sum = (f: (r: PublicRepo) => number) => excluded.reduce((n, r) => n + f(r), 0);
+  return {
+    ...base,
+    repos: base.repos - excluded.length,
+    public_repos: base.public_repos - excluded.length,
+    active_repos: base.active_repos - sum((r) => Number(r.active_in_2026)),
+    new_in_2026: base.new_in_2026 - sum((r) => Number(r.new_in_2026)),
+    commits_2026: base.commits_2026 - sum((r) => r.commits_2026),
+    unique_commits: base.unique_commits - sum((r) => r.unique_shas_2026),
+    merged_prs: base.merged_prs - sum((r) => r.merged_prs_2026),
+    releases: base.releases - sum((r) => r.releases_2026),
+  };
+}
+
+export const orgListOwners: OwnerRollup[] = rollupOwners.map((org) => ({
+  ...withoutHiddenRepos(
+    org,
+    publicReposForOwner(org.owner).filter((r) => !listedByOrg(r)),
+  ),
+  owner: org.owner,
+}));
+
+export const orgListTotals: RollupTotals = withoutHiddenRepos(
+  rollupTotals,
+  publicRepos.filter((r) => !listedByOrg(r)),
+);
+
 export const chronosData = chronos;
 
 export function chronosMonthly() {

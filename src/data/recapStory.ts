@@ -39,7 +39,7 @@ export const recapBeats: RecapBeat[] = [
     beat: "04",
     nav: "Chronos",
     timecode: "0:21",
-    kicker: "Dec 1 · Core rules proven in Lean 4",
+    kicker: "Dec 1 · Core rules proven in Lean\u00a04",
     title: "Chronos",
     sublines: ["658 commits · 57 merges · 7 releases"],
     vo: [
