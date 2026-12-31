@@ -208,7 +208,7 @@ function RepoList({ repos }: { repos: ReturnType<typeof publicReposForOwner> }) 
           </a>
           {repo.new_in_2026 && <span className="new-badge mono">NEW 2026</span>}
           <span className="mono org-repo-meta">
-            {formatNumber(repo.unique_shas_2026)} commits · {formatNumber(repo.merged_prs_2026)} PRs
+            {formatNumber(repo.unique_shas_2026)} {repo.unique_shas_2026 === 1 ? "commit" : "commits"} · {formatNumber(repo.merged_prs_2026)} {repo.merged_prs_2026 === 1 ? "PR" : "PRs"}
             · {formatNumber(repo.releases_2026)} releases
           </span>
         </li>
