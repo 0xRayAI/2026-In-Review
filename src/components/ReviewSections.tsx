@@ -11,6 +11,7 @@ import { ArrowUpRight, Github } from "lucide-react";
 import {
   chronosData,
   chronosMonthly,
+  orgListRepos,
   publicReposForOwner,
   publicReposOutsideOwners,
   repoUrl,
@@ -48,7 +49,7 @@ export function ChronosDeepDive() {
           <div className="eyebrow">
             <span>FEATURED</span> / DEEP DIVE
           </div>
-          <h2>{readme.title}</h2>
+          <h2>Chronos · Temporal Resonance Engine</h2>
           <p className="chronos-tagline">{readme.tagline_verbatim}</p>
         </div>
         <span className="section-tag mono">{chronosData.repository}</span>
@@ -208,7 +209,7 @@ function RepoList({ repos }: { repos: ReturnType<typeof publicReposForOwner> }) 
 }
 
 export function OrgRollup() {
-  const outside = publicReposOutsideOwners();
+  const outside = orgListRepos(publicReposOutsideOwners());
   return (
     <section id="orgs" className="report-section">
       <div className="section-heading">
@@ -269,7 +270,7 @@ export function OrgRollup() {
                 aggregate.
               </p>
             )}
-            <RepoList repos={publicReposForOwner(org.owner)} />
+            <RepoList repos={orgListRepos(publicReposForOwner(org.owner))} />
           </article>
         ))}
       </div>

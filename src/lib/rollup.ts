@@ -75,10 +75,59 @@ export function publicReposForOwner(owner: string): PublicRepo[] {
     );
 }
 
+/** Repositories left out of the By Org list: forks, or repositories that were private or unavailable when checked. */
+export const orgListExcluded: ReadonlySet<string> = new Set([
+  "alpha-fi/cheddar-auth",
+  "alpha-fi/cheddar-checkers",
+  "alpha-fi/cheddar-checkers-ui",
+  "alpha-fi/cheddar-draw",
+  "alpha-fi/cheddar-marketcap",
+  "alpha-fi/cheddar-nft-farming-contract",
+  "alpha-fi/cheddar-nft-minter",
+  "alpha-fi/cheddar-tic-tac-toe-ui",
+  "alpha-fi/linkdrop-proxy",
+  "alpha-fi/nearkat",
+  "alpha-fi/nft-frontend-starter",
+  "htafolla/WordPress",
+  "htafolla/antigravity-awesome-skills",
+  "htafolla/awesome-opencode",
+  "htafolla/cheddar",
+  "htafolla/color-names",
+  "htafolla/crypto-ecosystems",
+  "htafolla/cucumberswap",
+  "htafolla/diversifying-staking-pool",
+  "htafolla/docs",
+  "htafolla/docs-1",
+  "htafolla/initial-contracts",
+  "htafolla/litecoin",
+  "htafolla/loafwallet-android",
+  "htafolla/near-cli",
+  "htafolla/near-contract-helper",
+  "htafolla/near-validators-scoreboard",
+  "htafolla/near-wallet",
+  "htafolla/nearup",
+  "htafolla/next-sdk",
+  "htafolla/open-shards-faucet",
+  "htafolla/phase2-validator-votes",
+  "htafolla/place",
+  "htafolla/plugin-marketplace",
+  "htafolla/stakewars",
+  "htafolla/stakewars-iii",
+  "htafolla/wait-for-it",
+  "htafolla/web-starter-kit",
+  "near-ndc/astra",
+]);
+const listedByOrg = (r: PublicRepo) => !orgListExcluded.has(r.full_name);
+
 /** Public repos whose owner is not one of the rollup owner buckets (for example a single outside repo). */
 export function publicReposOutsideOwners(): PublicRepo[] {
   const owners = new Set(rollupOwners.map((o) => o.owner));
   return publicRepos.filter((r) => !owners.has(r.owner));
+}
+
+/** The By Org list shows only repositories verified as public and not forks. */
+export function orgListRepos(repos: PublicRepo[]): PublicRepo[] {
+  return repos.filter(listedByOrg);
 }
 
 export const chronosData = chronos;

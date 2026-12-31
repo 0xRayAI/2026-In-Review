@@ -249,7 +249,7 @@ export const eoy2026 = {
       date: "2026-10-05",
       kind: "pinnacle",
       tag: "Pinnacle",
-      title: "Ping-pong, live mesh feed & OP-PROC gate in 4.0.40",
+      title: "Ping-pong, a live feed of fleet activity, and the OP-PROC gate in 4.0.40",
       detail: "Peak velocity month (1,861 unique commits, 427 merged PRs, 34 releases).",
       receipt_label: "0xRayAI/xray releases",
       receipt_url: "https://github.com/0xRayAI/xray/releases",
